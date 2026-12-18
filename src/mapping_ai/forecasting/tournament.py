@@ -318,6 +318,26 @@ def compute_relative_mae_cis(
     return out
 
 
+def classify_two_way_ci(
+    pct_gain: float,
+    pair_ci_low: float,
+    edit_ci_low: float | None,
+) -> str:
+    """Apply the two-way (pair + edit-unit) confirmation standard evenly to any predictor."""
+    if pct_gain <= 0.0:
+        return "loss_or_null"
+    if (
+        pair_ci_low > 0.0
+        and edit_ci_low is not None
+        and not np.isnan(edit_ci_low)
+        and edit_ci_low > 0.0
+    ):
+        return "two_way_confirmed"
+    if pair_ci_low > 0.0:
+        return "pair_only_edit_unconfirmed"
+    return "unconfirmed"
+
+
 def compute_collision_triage(
     sealed_path: Path,
     observed_records: dict[tuple[str, str, float], dict[str, float]],
@@ -399,18 +419,57 @@ def compute_collision_triage(
                 "pct_pairs_tried_for_90pct": 100.0 * pairs_needed / max(1, len(unique_pairs)),
                 "rows_tried_for_90pct": rows_needed,
                 "pct_rows_tried_for_90pct": 100.0 * rows_needed / max(1, len(rows)),
+                "upfront_joint_pairs_probed": len(unique_pairs) if pname == "few_prompt_pair_cal" else 0,
+                "_ranked_pairs": ranked_pairs,
+                "_pair_scores": pair_scores,
             }
 
-        triage_out[tau_key] = {
+        n_total_p = len(unique_pairs)
+        rand_exp = float(target_90_pairs * (n_total_p + 1) / (n_col_pairs + 1)) if (target_90_pairs > 0 and n_col_pairs > 0) else 0.0
+        two_stage: dict[str, Any] | None = None
+        if "shrunken_sum" in by_mod and "few_prompt_pair_cal" in by_mod:
+            stage1_n = int(by_mod["shrunken_sum"]["pairs_tried_for_90pct"])
+            stage1_pool = by_mod["shrunken_sum"]["_ranked_pairs"][:stage1_n]
+            cal_scores = by_mod["few_prompt_pair_cal"]["_pair_scores"]
+            reranked_stage1 = sorted(stage1_pool, key=lambda pid: -cal_scores[pid])
+            within_rank = stage1_n
+            if target_90_pairs > 0:
+                hits_ts = 0
+                for idx_ts, pid in enumerate(reranked_stage1, 1):
+                    if pair_max_na[pid] > tau:
+                        hits_ts += 1
+                        if hits_ts >= target_90_pairs:
+                            within_rank = idx_ts
+                            break
+            else:
+                within_rank = 0
+            two_stage = {
+                "stage1_ordering_rule": "shrunken_sum",
+                "stage1_4prompt_checks": stage1_n,
+                "full_4prompt_checks": n_total_p,
+                "pct_4prompt_checks_saved": 100.0 * (1.0 - stage1_n / max(1, n_total_p)),
+                "within_stage1_4prompt_rank_for_90pct": within_rank,
+            }
+
+        for pname in list(by_mod.keys()):
+            by_mod[pname].pop("_ranked_pairs", None)
+            by_mod[pname].pop("_pair_scores", None)
+
+        entry_t: dict[str, Any] = {
             "tau": tau,
-            "n_total_pairs": len(unique_pairs),
+            "n_total_pairs": n_total_p,
             "n_colliding_pairs": n_col_pairs,
             "target_90pct_pairs": target_90_pairs,
+            "random_order_expected_pairs": rand_exp,
+            "random_order_pct_pairs": 100.0 * rand_exp / max(1, n_total_p),
             "n_total_rows": len(rows),
             "n_colliding_rows": n_col_rows,
             "target_90pct_rows": target_90_rows,
             "by_predictor": by_mod,
         }
+        if two_stage is not None:
+            entry_t["two_stage_shrunken_then_4prompt"] = two_stage
+        triage_out[tau_key] = entry_t
     return triage_out
 
 
@@ -633,6 +692,17 @@ def score_forecasts(
         "mae_reduction_vs_shrunken_edit_ci_low",
         "mae_reduction_vs_shrunken_edit_ci_high",
     )
+    if "shrunken_sum" in abs_errors_by_model:
+        for pname in predictor_names:
+            if pname == "shrunken_sum":
+                results_by_model[pname]["vs_shrunken_verdict"] = "reference"
+                continue
+            m_entry = results_by_model[pname]
+            m_entry["vs_shrunken_verdict"] = classify_two_way_ci(
+                m_entry["mae_reduction_pct_vs_shrunken"],
+                m_entry["mae_reduction_vs_shrunken_ci_low"],
+                m_entry.get("mae_reduction_vs_shrunken_edit_ci_low"),
+            )
 
     triage = compute_collision_triage(sealed_path, observed_records, predictor_names, tau_list=(0.05, 0.10, 0.25))
 

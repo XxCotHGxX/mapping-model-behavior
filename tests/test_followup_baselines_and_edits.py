@@ -10,6 +10,7 @@ from mapping_ai.forecasting.tournament import (
     ConformalAdditiveIntervals,
     ConformalHeteroscedasticRidgeModel,
     build_marginal_features,
+    classify_two_way_ci,
     compute_relative_mae_cis,
     freeze_forecasts,
     score_forecasts,
@@ -161,6 +162,33 @@ def test_conformal_heteroscedastic_model_and_extended_scorer(tmp_path):
     assert rel["n_distinct_edits"] == 6
     assert rel["edit_ci_low"] <= rel["pct_reduction"] <= rel["edit_ci_high"]
 
+    # Check uniform two-way CI classification and extended triage fields
+    assert classify_two_way_ci(-2.0, -5.0, -10.0) == "loss_or_null"
+    assert classify_two_way_ci(19.1, 4.6, -12.5) == "pair_only_edit_unconfirmed"
+    assert classify_two_way_ci(6.1, -3.1, -5.3) == "unconfirmed"
+    assert classify_two_way_ci(26.3, 17.7, 7.3) == "two_way_confirmed"
+    assert st["vs_shrunken_verdict"] in {"two_way_confirmed", "pair_only_edit_unconfirmed", "unconfirmed", "loss_or_null"}
+    assert scored["models"]["shrunken_sum"]["vs_shrunken_verdict"] == "reference"
+
+    t10 = scored["collision_triage"]["tau_0.10"]
+    assert "random_order_expected_pairs" in t10
+    assert t10["by_predictor"]["shrunken_sum"]["upfront_joint_pairs_probed"] == 0
+    assert t10["by_predictor"]["additive"]["upfront_joint_pairs_probed"] == 0
+
+    # Test two-stage pipeline + upfront_joint_pairs_probed with few_prompt_pair_cal included
+    recs_fp = []
+    for rec in records:
+        r2 = {**rec, "predictions": {**rec["predictions"], "few_prompt_pair_cal": rec["predictions"]["map_structural"]}}
+        recs_fp.append(r2)
+    sealed_fp = freeze_forecasts("test_conf_fp", recs_fp, tmp_path)
+    scored_fp = score_forecasts(
+        sealed_fp, obs, ["additive", "shrunken_sum", "map_structural", "few_prompt_pair_cal"], nonadd_tau=0.05, n_boot=50, edit_pairs=edit_pairs
+    )
+    t10_fp = scored_fp["collision_triage"]["tau_0.10"]
+    assert t10_fp["by_predictor"]["few_prompt_pair_cal"]["upfront_joint_pairs_probed"] == 20
+    assert "two_stage_shrunken_then_4prompt" in t10_fp
+    assert t10_fp["two_stage_shrunken_then_4prompt"]["stage1_4prompt_checks"] == t10_fp["by_predictor"]["shrunken_sum"]["pairs_tried_for_90pct"]
+
 
 def test_mlp_scale_gradients_and_hessian_cross_term_tiny_llama():
     model = _make_tiny_llama(seed=11)
@@ -259,3 +287,21 @@ def test_lora_and_steering_edits_restoration_and_derivatives():
     with apply_steering_vectors(model, [(sv_a, eps)]):
         ds_fd = _eval_margins(model, ids, mask, slices, tgt, alt)["t1"] - clean["t1"]
     np.testing.assert_allclose(ds_fd / eps, d0_st[("sv_a", "t1")], rtol=0.1, atol=1e-4)
+
+
+def test_fresh_prompts_constants_disjoint_from_prior_prompts():
+    from mapping_ai.tasks import fresh_prompts as fp
+    from mapping_ai.tasks import prompts as pr
+
+    old_names = {a for a, b in pr.CANDIDATE_NAME_PAIRS} | {b for a, b in pr.CANDIDATE_NAME_PAIRS} | {"Bob", "Dan", "Tom", "Ben", "Alan"}
+    fresh_names = {a for a, b in fp.FRESH_NAME_PAIRS} | {b for a, b in fp.FRESH_NAME_PAIRS}
+    demo_names = {a for a, b in fp.FRESH_DEMO_NAME_PAIRS} | {b for a, b in fp.FRESH_DEMO_NAME_PAIRS}
+    assert fresh_names.isdisjoint(old_names)
+    assert demo_names.isdisjoint(fresh_names)
+    assert demo_names.isdisjoint(old_names)
+
+    old_nouns = {a for a, b in pr.REGULAR_NOUN_PAIRS}
+    fresh_nouns = {a for a, b in fp.FRESH_REGULAR_NOUN_PAIRS}
+    assert fresh_nouns.isdisjoint(old_nouns)
+    assert len(fp.FRESH_MUL_PAIRS) >= 12
+    assert len(fp.FRESH_AN_WORD_PAIRS) >= 24
