@@ -1,4 +1,4 @@
-"""Generate UNIVERSITY_BRIEF.md and a 2-page technical brief for the 9-arm mixed-result 8B study."""
+"""Generate UNIVERSITY_BRIEF.md and a 2-page technical brief framed as a sealed negative result on static maps."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def _collect_summary(
     la = real_edits_data["arm_a_lora_r4"]["scores_tau_0.05"]
     lb = real_edits_data["arm_b_steering"]["scores_tau_0.05"]
     steer_chk = real_edits_data["arm_b_steering"]["arxiv_2609_06951_random_vs_contrastive"]
+    prereg = followup_data.get("preregistration", {})
 
     ll_20 = llama_data["exp_3a_20group_validation"]["ledger"]
     n20_sup = sum(1 for r in ll_20 if "supported" in r["status"])
@@ -44,7 +45,7 @@ def _collect_summary(
     n20_con = sum(1 for r in ll_20 if r["status"] == "contradicted")
 
     v100 = llama100_data["part_2a_100group_validation"]
-    n_pairs_total = (
+    n_test_pairs_total = (
         leg["gpt2_aspd_24pair"]["rescored"]["n_unique_pairs_scored"]
         + leg["llama_goodfire_36pair"]["rescored"]["n_unique_pairs_scored"]
         + leg["llama_full100_320pair"]["rescored"]["n_unique_pairs_scored"]
@@ -52,6 +53,15 @@ def _collect_summary(
         + f05["n_unique_pairs_scored"]
         + la["n_unique_pairs_scored"]
         + lb["n_unique_pairs_scored"]
+    )
+    n_all_pairs_total = (
+        leg["gpt2_aspd_24pair"]["n_total_pairs"]
+        + leg["llama_goodfire_36pair"]["n_total_pairs"]
+        + leg["llama_full100_320pair"]["n_total_pairs"]
+        + sum(leg["qwen3_by_rep"][r]["n_total_pairs"] for r in ("aspd_oproj", "native_oproj", "native_mlp"))
+        + followup_data["n_pairs_total"]
+        + 91
+        + 91
     )
     n_rows_total = (
         leg["gpt2_aspd_24pair"]["rescored"]["n_scored"]
@@ -75,8 +85,11 @@ def _collect_summary(
         "n20_sup": n20_sup,
         "n20_orth": n20_orth,
         "n20_con": n20_con,
-        "n_pairs_total": n_pairs_total,
+        "n_test_pairs_total": n_test_pairs_total,
+        "n_all_pairs_total": n_all_pairs_total,
         "n_rows_total": n_rows_total,
+        "prereg_sha": prereg.get("preregistered_git_commit", "local")[:10],
+        "gh_url": prereg.get("github_remote_url", "https://github.com/XxCotHGxX/mapping-model-behavior").replace(".git", ""),
     }
 
 
@@ -87,36 +100,33 @@ def build_markdown(s: dict[str, Any]) -> str:
     la = s["la"]
     lb = s["lb"]
     st = s["steer_chk"]
+    t7_10 = f05["collision_triage"]["tau_0.10"]
+    t8_10 = la["collision_triage"]["tau_0.10"]
+    t9_10 = lb["collision_triage"]["tau_0.10"]
 
-    return rf"""# Empirical Research Brief: When Does Internal Structure Predict Interactions Between AI Edits?
+    return rf"""# Empirical Technical Brief: A Sealed Negative Result on Static Structural Maps for Predicting AI Edit Interactions
 
-**Prepared by:** Michael Hernandez · **Local Hardware:** 1× NVIDIA GeForce RTX 5090 (32 GB VRAM) · **Models Studied:** `Llama-3.1-8B`, `Qwen3-8B`, `GPT-2 Small`
+**Prepared by:** Michael Hernandez · **Hardware:** 1× NVIDIA GeForce RTX 5090 (32 GB VRAM) · **Public Pre-Registration:** `{s['gh_url']}` (commit `{s['prereg_sha']}`)
 
-## Executive Summary (Mixed-Result Record Across 9 Sealed Arms)
+## Executive Summary (0 for 3 Sealed vs. `shrunken_sum`; 0 for 6 Confirmed Over Post-Hoc `shrunken_sum`)
 
-Rather than assuming structural maps universally forecast joint-edit interactions, we evaluate **when internal structure adds signal beyond non-structural baselines** across **9 SHA-256 pre-reveal sealed arms** (**{s['n_pairs_total']}** test pairs, **{s['n_rows_total']:,}** test rows; **2 / 5 / 2** record: 2 static-structure wins beyond shrinkage, 5 shrinkage/near-additive nulls, and 2 static-structure losses):
-1. **The 2 arms where static structure adds verified signal beyond shrinkage &amp; shuffled controls:**
-   * **Qwen3-8B ASPD `o_proj`** (`150` rows, `95` non-additive `>0.05` across `15` pairs): `subspace_structural` achieves **`+18.9%`** MAE reduction vs. addition (`0.2621 → 0.2126`, CI `[5.9%, 30.3%]`), outperforming post-hoc `shrunken_sum` (`0.2243`, `+14.4%`) and `shuffled_control` (`+1.2%`) due to Layer-17 cross-head bleed across all 32 attention heads.
-   * **Llama-3.1-8B 320-Pair Stratified** (`1,600` rows, `11` non-additive `>0.05` across `9` pairs): `map_structural` (`0.0135`, **`+24.5%`**) edges out post-hoc `shrunken_sum` (`0.0144`, `+19.6%`) and `shuffled_control` (`-4.3%`). *Caveat:* the original homoscedastic 95% PI (`width 0.052`) covered only **`4/11` (`36.4%`)** tail rows (`P@11 = R@11 = 45.5%`).
-2. **The 5 nulls where non-structural marginal saturation (`shrunken_sum`) or near-additivity explains the overall error (`Qwen3 Native MLP` near-additive `+1.8%`, plus the 4 shrinkage-matched arms below):**
-   * **Llama-3.1-8B Collision-Enriched Tail (`{f05['n_scored']:,}` rows, `{f05['n_nonadditive_gt_tau']}` non-additive `>0.05` across `{f05['n_unique_nonadd_pairs_gt_tau']}` pairs):** `shrunken_sum` (`{f05['models']['shrunken_sum']['overall_mae']:.4f}`, `{f05['models']['shrunken_sum']['mae_reduction_pct_vs_additive']:+.1f}%`) matches `map_structural` (`{f05['models']['map_structural']['overall_mae']:.4f}`, `{f05['models']['map_structural']['mae_reduction_pct_vs_additive']:+.1f}%`) overall (`-2.0%` vs shrunken, CI `[{f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_low']:+.1f}%, {f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]`), though `map_structural` narrows tail MAE (`{f05['models']['map_structural']['nonadd_mae']:.4f}` vs `{f05['models']['shrunken_sum']['nonadd_mae']:.4f}`) and achieves **`{f05['models']['map_structural']['tail_pi95_coverage']:.1%}`** conformal tail PI coverage.
-   * **Qwen3 Native `o_proj`** (`+11.0%` struct vs `+12.5%` shuffled): post-hoc `shrunken_sum` gets **`+21.5%`** (`0.0200`), proving a non-structural per-task offset explained the apparent shuffled gain. **Llama 36p** (`+57.3%` struct vs `+58.7%` shrunken) and **Rank-4 LoRA** (`+35.5%` struct vs `+36.5%` shrunken, `{la['n_nonadditive_gt_tau']}` tail rows / `{la['n_unique_nonadd_pairs_gt_tau']}` pairs) show the same shrinkage pattern.
-3. **The 2 static-structure losses (small-`n` GPT-2 overfitting, plus steering geometry failure where local derivatives still win):**
-   * **GPT-2 Small ASPD (`72` rows):** small-`n` ridge overfits (`-216.0%` vs `0.0164` additive).
-   * **Contrastive Activation Steering (`540` rows, `{lb['n_nonadditive_gt_tau']}` tail / `{lb['n_unique_nonadd_pairs_gt_tau']}` pairs):** vector geometry (`-23.9%` vs add) and `shrunken_sum` (`-8.6%`) both lose to addition (`0.0206`), and norm-matched random vectors induce `{st['random_norm_matched_mean_off_target_abs']:.3f}` off-target logits (~65% of contrastive vectors' `{st['contrastive_mean_off_target_abs']:.3f}`). Meanwhile, **`second_order_grad` beats `shrunken_sum` by `+11.4%`** (CI `[+4.5%, +18.0%]`, `91.3%` tail PI coverage) and also beats it by **`+9.5%`** on disjoint cross-layer neuron pairs (`{f_str['coactive_cross_layer_disjoint']['n_nonadditive_gt_tau']}` tail rows), while breaking down on overlapping communities (`-65.8%`).
-4. **Best practical interaction predictor & catalog validity boundary:**
-   * Measuring a pair on just **`4` disjoint prompts (`few_prompt_pair_cal`)** outperforms every $O(N)$ rule across all high-interaction arms (`+19.1%` over `shrunken_sum` on Llama tail with **`100%` `Precision@25`**, `+26.3%` on LoRA, `+22.5%` on Steering).
-   * In Goodfire community validation (`× 32` matched controls), **`90/90` passed on Goodfire's own held-out corpus slices**, versus **`{s['n20_sup']}/20` on targeted counterexample probes** (`{s['n20_con']}/20` contradicted) and **`0/10` on broad synthetic transfers**.
+Across **9 SHA-256 pre-reveal sealed arms** spanning **`{s['n_test_pairs_total']}` held-out test pairs / `{s['n_all_pairs_total']:,}` total pairs (`{s['n_rows_total']:,}` test rows)** on `Llama-3.1-8B`, `Qwen3-8B`, and `GPT-2 Small`, static map/subspace structure does **not** consistently outperform a non-structural marginal saturation rule (`shrunken_sum`)—while a lightweight **4-prompt empirical trial (`few_prompt_pair_cal`)** emerges as the practical reference baseline everything else is chasing:
 
----
-
-## Literature Positioning & Next-Step Hardware Stance
-
-* **`arXiv:2610.21261` (SAE Additivity Residuals):** We separate structural interaction signal (ASPD cross-head bleed) from marginal saturation (`shrunken_sum`).
-* **`arXiv:2606.27510` (Multiple-Mediator Interactions):** Our disjoint (`+9.5%`) vs. overlapping (`-65.8%`) split maps directly onto smooth cascading vs. saturating multi-mediator regimes.
-* **`arXiv:2609.06951` (Steering Defaults vs. Directions):** Confirmed under seals (`-23.9%` for vector geometry; norm-matched random off-target drift `0.070` vs `0.107`).
-* **`arXiv:2407.06483` (Composable Interventions):** Across LoRA, steering, and unit ablations, `few_prompt_pair_cal` establishes a strong empirical benchmark (`+19%` to `+26%` over `shrunken_sum`).
-* **Scale-Up Held:** `27B–70B` experiments remain **on hold** until these 8B baselines settle; any eventual scale-up will target models with established public feature catalogs (e.g., `Gemma-2-27B` Gemma Scope or cataloged `Llama-3.3-70B`).
+1. **0 for 3 on Pre-Sealed Arms 7–9 (Run From Clean GitHub-Pushed Checkout `{s['prereg_sha']}`):**
+   * **Arm 7 (`Llama-3.1` 220-community tail, `280/560` pairs spanning `175` communities, `5,040` rows, `128` tail `>0.05` across `94` pairs):** `map_structural` (`0.0159`) trails pre-sealed `shrunken_sum` (`0.0156`, **`-2.0%`**, pair 95% CI `[-5.6%, +1.4%]`, edit 95% CI `[-10.7%, +3.0%]`). `80.5%` (`103/128`) is tail **interval coverage**, *not* detection; on top-`128` detection, `map_structural` finds **`40/128` (`31.2%`)**, trailing `shuffled_control` (`44/128`, `34.4%`) and `shrunken_sum` (`43/128`, `33.6%`), while `few_prompt_pair_cal` finds **`58/128` (`45.3%`; `25/25` at `K=25`)**.
+   * **Arm 8 (`Llama-3.1` Rank-4 LoRA, `45/91` pairs spanning `14` adapters, `540` rows, `144` tail across `41` pairs):** `map_structural` (`0.0631`, `+35.5%` vs add) ties `shrunken_sum` (`0.0621`, `+36.5%`; margin `-1.5%`, pair `[-11.2%, +6.5%]`, edit `[-20.1%, +12.5%]`), while **`few_prompt_pair_cal` reaches `0.0458` (`+53.2%` vs add; `+26.3%` vs `shrunken_sum`, pair `[+17.7%, +33.8%]`, edit `[+7.3%, +41.5%]`)**.
+   * **Arm 9 (`Llama-3.1` Contrastive Steering, `45/91` pairs spanning `14` vectors [`10` contrastive + `4` norm-matched random], `540` rows, `46` tail across `29` pairs):** Vector geometry loses `-23.9%` vs. simple addition (`0.0256` vs `0.0206`; `-14.1%` vs `shrunken_sum`, pair `[-32.2%, -1.1%]`, edit `[-45.1%, +3.4%]`). Against simple addition, `second_order_grad` is only **`+3.8%` (`[-6.9%, +13.6%]`, null)** even though it is `+11.4%` vs `shrunken_sum` (since `shrunken_sum` itself lost `-8.6%` to addition). Only **`few_prompt_pair_cal` (`0.0174`) beats simple addition (`+15.9%`, CI `[+7.3%, +23.0%]`)**.
+2. **0 for 6 Unconfirmed on Legacy Arms 1–6 Once Post-Hoc `shrunken_sum` & Two-Way CIs Are Added:**
+   * **Arm 2 (`Llama 320p`, `160/320` pairs, `96` communities):** `+6.1%` over post-hoc `shrunken_sum`, pair CI `[-3.1%, +15.8%]`, edit CI `[-5.3%, +24.5%]` — **unconfirmed**.
+   * **Arm 4 (`Qwen3 ASPD`, `15/30` pairs, `9` test groups):** `+5.2%` over post-hoc `shrunken_sum`, pair CI `[-1.9%, +10.6%]`, edit CI `[-7.9%, +15.9%]` — **unconfirmed**.
+   * Arms 1, 3, 5, 6: `-3.4%` (Llama 36p), `-26.0%` (GPT-2 small-`n` overfit, `-216.0%` vs add), `-13.5%` (Qwen Native `o_proj`), `-1.4%` (Qwen Native MLP, near-additive).
+3. **Practical 90%-Collision Pair-Triage Benchmark (`τ = 0.10` Substantive Collisions):**
+   * **Arm 7 (`12/280` colliding pairs, need `11`):** Solo magnitude (`additive`) needs **`{t7_10['by_predictor']['additive']['pairs_tried_for_90pct']}/280` (`{t7_10['by_predictor']['additive']['pct_pairs_tried_for_90pct']:.1f}%`)**; **`shrunken_sum` cuts this 6× to `{t7_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/280` (`{t7_10['by_predictor']['shrunken_sum']['pct_pairs_tried_for_90pct']:.1f}%`)** (`map_structural` `{t7_10['by_predictor']['map_structural']['pairs_tried_for_90pct']}/280` = zero map advantage); **`few_prompt_pair_cal` drops it to `{t7_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/280` (`{t7_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%`)**.
+   * **Arm 8 LoRA (`30/45` colliding):** `shrunken_sum` `{t8_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/45`, `few_prompt_pair_cal` **`{t8_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/45` (`{t8_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%`)**. **Arm 9 Steering (`5/45` colliding):** `shrunken_sum` `{t9_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/45`, `few_prompt_pair_cal` **`{t9_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/45` (`{t9_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%`)**.
+4. **Goodfire Context Shift & Literature Positioning (From Direct Abstracts):**
+   * Goodfire `× 32` matched controls: **`90/90` passed on Goodfire's own held-out corpus slices** vs **`{s['n20_sup']}/20` on counterexamples** (`{s['n20_con']}/20` contradicted) and **`0/10` on generic synthetic templates**.
+   * Positioned against **Ma, Mei & Sala (`arXiv:2610.21261v2`)** (whose pairwise SAE ranking gains rely on *observed subset responses*, analogous to empirical pair probing), **Vaidyanathan et al. (`arXiv:2606.27510v2`)** (`INT` vanishes only in affine regimes), **Malla, Choi & Choi (`arXiv:2609.06951v4`)** (LLM-judged open-ended instruction defaults vs. our base-model logit margins confirming geometry failure & random-steer drift `{st['random_norm_matched_mean_off_target_abs']:.3f}` vs `{st['contrastive_mean_off_target_abs']:.3f}`), and **Kolbeinsson et al. (`arXiv:2407.06483v2`, ICLR 2025)**.
+   * **Scale-Up Held:** `27B–70B` runs remain on hold until these 8B baselines settle, targeting cataloged models (`Gemma-2-27B` Gemma Scope / cataloged `Llama-3.3-70B`) if resumed.
 """
 
 
@@ -127,44 +137,57 @@ def build_html(s: dict[str, Any]) -> str:
     la = s["la"]
     lb = s["lb"]
     st = s["steer_chk"]
+    t7_10 = f05["collision_triage"]["tau_0.10"]
+    t8_10 = la["collision_triage"]["tau_0.10"]
+    t9_10 = lb["collision_triage"]["tau_0.10"]
 
     fig9_uri = _img_data_uri(FIGURES_DIR / "fig9_followup_tail_and_baselines.png")
     fig7_uri = _img_data_uri(FIGURES_DIR / "fig7_qwen3_native_vs_aspd.png")
 
-    def _row(name: str, sc: dict[str, Any], struct_k: str, shrk_val: str, extra_val: str, verdict: str) -> str:
-        ms = sc["models"]
+    def _lrow(arm: str, d: dict[str, Any], sk: str, status: str) -> str:
+        r = d["rescored"]
+        ph = d["posthoc_shrunken"]
+        m_st = r["models"][sk]
+        k = r["k_budget_positives"]
         return (
-            f"<tr><td><strong>{name}</strong></td>"
-            f"<td>{sc['n_scored']}</td>"
-            f"<td>{sc['n_nonadditive_gt_tau']} ({sc['n_unique_nonadd_pairs_gt_tau']}p)</td>"
-            f"<td>{ms['additive']['overall_mae']:.4f}</td>"
-            f"<td>{shrk_val}</td>"
-            f"<td>{ms[struct_k]['overall_mae']:.4f} ({ms[struct_k]['mae_reduction_pct_vs_additive']:+.1f}%)</td>"
-            f"<td>{extra_val}</td>"
-            f"<td>{ms['shuffled_control']['mae_reduction_pct_vs_additive']:+.1f}%</td>"
-            f"<td>{ms[struct_k]['tail_pi95_coverage']:.1%}</td>"
-            f"<td>{verdict}</td></tr>"
+            f"<tr><td><strong>{arm}</strong></td>"
+            f"<td>{r['n_unique_pairs_scored']}/{d['n_total_pairs']} ({r['n_distinct_test_edits']}u)</td>"
+            f"<td>{k} ({r['n_unique_nonadd_pairs_gt_tau']}p)</td>"
+            f"<td>{r['models']['additive']['overall_mae']:.4f}</td>"
+            f"<td>{ph['shrunken_sum_mae']:.4f}* ({ph['mae_reduction_pct_vs_additive']:+.1f}%)</td>"
+            f"<td>{m_st['overall_mae']:.4f} ({m_st['mae_reduction_pct_vs_additive']:+.1f}%)</td>"
+            f"<td>{ph['struct_pct_vs_shrunken']:+.1f}% (p [{ph['struct_vs_shrunken_pair_ci_low']:+.1f},{ph['struct_vs_shrunken_pair_ci_high']:+.1f}] · e [{ph['struct_vs_shrunken_edit_ci_low']:+.1f},{ph['struct_vs_shrunken_edit_ci_high']:+.1f}])</td>"
+            f"<td>{m_st['tail_hits_at_k']}/{k}</td>"
+            f"<td>{status}</td></tr>"
         )
 
-    def _lshrk(d: dict[str, Any]) -> str:
-        ps = d["posthoc_shrunken"]
-        return f"{ps['shrunken_sum_mae']:.4f}* ({ps['mae_reduction_pct_vs_additive']:+.1f}%)"
-
-    def _nshrk(sc: dict[str, Any]) -> str:
-        m = sc["models"]["shrunken_sum"]
-        return f"{m['overall_mae']:.4f} ({m['mae_reduction_pct_vs_additive']:+.1f}%)"
+    def _nrow(arm: str, sc: dict[str, Any], tot_p: int, status: str) -> str:
+        ms = sc["models"]
+        st_m = ms["map_structural"]
+        k = sc["k_budget_positives"]
+        return (
+            f"<tr><td><strong>{arm}</strong></td>"
+            f"<td>{sc['n_unique_pairs_scored']}/{tot_p} ({sc['n_distinct_test_edits']}u)</td>"
+            f"<td>{k} ({sc['n_unique_nonadd_pairs_gt_tau']}p)</td>"
+            f"<td>{ms['additive']['overall_mae']:.4f}</td>"
+            f"<td>{ms['shrunken_sum']['overall_mae']:.4f} ({ms['shrunken_sum']['mae_reduction_pct_vs_additive']:+.1f}%)</td>"
+            f"<td>{st_m['overall_mae']:.4f} ({st_m['mae_reduction_pct_vs_additive']:+.1f}%)</td>"
+            f"<td>{st_m['mae_reduction_pct_vs_shrunken']:+.1f}% (p [{st_m['mae_reduction_vs_shrunken_ci_low']:+.1f},{st_m['mae_reduction_vs_shrunken_ci_high']:+.1f}] · e [{st_m['mae_reduction_vs_shrunken_edit_ci_low']:+.1f},{st_m['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}])</td>"
+            f"<td>Map {st_m['tail_hits_at_k']}/{k} · Cal {ms['few_prompt_pair_cal']['tail_hits_at_k']}/{k}</td>"
+            f"<td>{status}</td></tr>"
+        )
 
     rows_html = "".join(
         [
-            _row("1. Llama 36p", leg["llama_goodfire_36pair"]["rescored"], "map_structural", _lshrk(leg["llama_goodfire_36pair"]), "—", "Shrinkage matches"),
-            _row("2. Llama 320p", leg["llama_full100_320pair"]["rescored"], "map_structural", _lshrk(leg["llama_full100_320pair"]), "—", "Struct +5pp vs shrk; 36% tail PI"),
-            _row("3. GPT-2 ASPD", leg["gpt2_aspd_24pair"]["rescored"], "aspd_structural", _lshrk(leg["gpt2_aspd_24pair"]), "—", "Small-n overfit (3.2× worse)"),
-            _row("4. Qwen ASPD", leg["qwen3_by_rep"]["aspd_oproj"]["rescored"], "subspace_structural", _lshrk(leg["qwen3_by_rep"]["aspd_oproj"]), "—", "<strong>Subspace win</strong> (+18.9% vs +1.2%)"),
-            _row("5. Qwen Nat o_proj", leg["qwen3_by_rep"]["native_oproj"]["rescored"], "subspace_structural", _lshrk(leg["qwen3_by_rep"]["native_oproj"]), "—", "Null (shrk explains +12.5% shuf)"),
-            _row("6. Qwen Nat MLP", leg["qwen3_by_rep"]["native_mlp"]["rescored"], "subspace_structural", _lshrk(leg["qwen3_by_rep"]["native_mlp"]), "—", "Near-additive"),
-            _row("7. Llama Tail (220c)", f05, "map_structural", _nshrk(f05), f"Grad {f05['models']['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}% / Cal {f05['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%", "Shrk ties all; 80.5% tail PI; Cal +45%"),
-            _row("8. Llama LoRA r=4", la, "map_structural", _nshrk(la), f"Grad {la['models']['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}% / Cal {la['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%", "Shrk +36.5%; Cal +53.2%"),
-            _row("9. Llama Steering", lb, "map_structural", _nshrk(lb), f"Grad {lb['models']['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}% / Cal {lb['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%", "Geom -24%; <strong>Grad +11.4% vs shrk</strong>"),
+            _lrow("1. Llama 36p", leg["llama_goodfire_36pair"], "map_structural", "Null vs shrunken"),
+            _lrow("2. Llama 320p", leg["llama_full100_320pair"], "map_structural", "Unconfirmed (CIs cross 0)"),
+            _lrow("3. GPT-2 ASPD", leg["gpt2_aspd_24pair"], "aspd_structural", "Small-n overfit (-216%)"),
+            _lrow("4. Qwen ASPD", leg["qwen3_by_rep"]["aspd_oproj"], "subspace_structural", "Unconfirmed (CIs cross 0)"),
+            _lrow("5. Qwen Nat o_proj", leg["qwen3_by_rep"]["native_oproj"], "subspace_structural", "Null (shrk explains shuf)"),
+            _lrow("6. Qwen Nat MLP", leg["qwen3_by_rep"]["native_mlp"], "subspace_structural", "Near-additive"),
+            _nrow("7. Llama Tail", f05, 560, "Null; Shuf 44>40; 4-Prompt wins"),
+            _nrow("8. Llama LoRA", la, 91, "Null; 4-Prompt +26.3% vs shrk"),
+            _nrow("9. Steering", lb, 91, "Geom -24%; Grad +3.8% add; Cal wins"),
         ]
     )
 
@@ -172,34 +195,34 @@ def build_html(s: dict[str, Any]) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>When Does Internal Structure Predict Edit Interactions? — 9-Arm Sealed Study</title>
+<title>A Sealed Negative Result on Static Structural Maps for Predicting AI Edit Interactions</title>
 <style>
-  @page {{ size: letter; margin: 0.36in 0.46in; }}
+  @page {{ size: letter; margin: 0.34in 0.44in; }}
   * {{ box-sizing: border-box; }}
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1A242B; margin: 0; font-size: 8.65pt; line-height: 1.32; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1A242B; margin: 0; font-size: 8.5pt; line-height: 1.30; }}
   .page {{ width: 100%; page-break-after: always; }}
   .page:last-child {{ page-break-after: auto; }}
   .top-rule {{ width: 34px; height: 4px; background: #0F6B5D; margin-bottom: 4px; }}
-  .kicker-row {{ display: flex; justify-content: space-between; font-size: 7.3pt; font-weight: 700; letter-spacing: 0.08em; color: #0F6B5D; text-transform: uppercase; margin-bottom: 4px; }}
-  h1 {{ font-family: Georgia, "Times New Roman", serif; font-size: 16.0pt; line-height: 1.15; margin: 0 0 4px 0; color: #111B21; }}
-  .subtitle {{ font-size: 8.85pt; color: #3B4954; margin: 0 0 6px 0; }}
-  h2 {{ font-family: Georgia, "Times New Roman", serif; font-size: 10.6pt; color: #111B21; margin: 7px 0 3px 0; border-bottom: 1px solid #DCE5E5; padding-bottom: 2px; }}
-  .kpi-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 5px 0 7px 0; }}
-  .kpi {{ background: #F1F6F5; border-left: 3px solid #0F6B5D; padding: 5px 7px; }}
-  .kpi .num {{ font-size: 11.4pt; font-weight: 700; color: #0F6B5D; line-height: 1.12; }}
-  .kpi .lbl {{ font-size: 7.1pt; color: #465563; margin-top: 2px; }}
-  .callout {{ background: #F4F8F7; border-left: 3.5px solid #0F6B5D; padding: 6px 9px; margin: 5px 0; font-size: 8.2pt; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 7.35pt; margin: 4px 0 6px 0; }}
-  th {{ background: #EBF2F1; color: #13352F; text-align: left; padding: 3.5px 4.5px; font-weight: 700; border-bottom: 1.5px solid #0F6B5D; }}
-  td {{ padding: 3px 4.5px; border-bottom: 1px solid #E2E9EA; vertical-align: top; }}
-  .fig-box {{ margin: 4px 0; text-align: center; }}
-  .fig-box img {{ width: 100%; max-height: 2.15in; object-fit: contain; border: 1px solid #E2E9EA; border-radius: 3px; }}
-  .fig-box-p2 img {{ width: 100%; max-height: 1.85in; object-fit: contain; border: 1px solid #E2E9EA; border-radius: 3px; }}
-  .caption {{ font-size: 7.35pt; color: #4E5D68; text-align: left; margin-top: 2px; }}
+  .kicker-row {{ display: flex; justify-content: space-between; font-size: 7.1pt; font-weight: 700; letter-spacing: 0.08em; color: #0F6B5D; text-transform: uppercase; margin-bottom: 3px; }}
+  h1 {{ font-family: Georgia, "Times New Roman", serif; font-size: 15.2pt; line-height: 1.15; margin: 0 0 3px 0; color: #111B21; }}
+  .subtitle {{ font-size: 8.6pt; color: #3B4954; margin: 0 0 5px 0; }}
+  h2 {{ font-family: Georgia, "Times New Roman", serif; font-size: 10.2pt; color: #111B21; margin: 6px 0 3px 0; border-bottom: 1px solid #DCE5E5; padding-bottom: 2px; }}
+  .kpi-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 4px 0 6px 0; }}
+  .kpi {{ background: #F1F6F5; border-left: 3px solid #0F6B5D; padding: 4.5px 6px; }}
+  .kpi .num {{ font-size: 10.8pt; font-weight: 700; color: #0F6B5D; line-height: 1.12; }}
+  .kpi .lbl {{ font-size: 6.95pt; color: #465563; margin-top: 1.5px; }}
+  .callout {{ background: #F4F8F7; border-left: 3.5px solid #0F6B5D; padding: 5px 8px; margin: 4px 0; font-size: 8.0pt; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 6.85pt; margin: 3px 0 5px 0; }}
+  th {{ background: #EBF2F1; color: #13352F; text-align: left; padding: 3px 4px; font-weight: 700; border-bottom: 1.5px solid #0F6B5D; }}
+  td {{ padding: 2.8px 4px; border-bottom: 1px solid #E2E9EA; vertical-align: top; }}
+  .fig-box {{ margin: 3px 0; text-align: center; }}
+  .fig-box img {{ width: 100%; max-height: 2.12in; object-fit: contain; border: 1px solid #E2E9EA; border-radius: 3px; }}
+  .fig-box-p2 img {{ width: 100%; max-height: 1.55in; object-fit: contain; border: 1px solid #E2E9EA; border-radius: 3px; }}
+  .caption {{ font-size: 7.2pt; color: #4E5D68; text-align: left; margin-top: 2px; }}
   .lit-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 4px 0 5px 0; }}
-  .lit-card {{ background: #F8FAFA; border: 1px solid #DCE5E5; border-left: 3px solid #0F6B5D; padding: 4.5px 7px; font-size: 7.7pt; }}
+  .lit-card {{ background: #F8FAFA; border: 1px solid #DCE5E5; border-left: 3px solid #0F6B5D; padding: 4px 6.5px; font-size: 7.45pt; }}
   .lit-card strong {{ color: #0F6B5D; }}
-  .footer {{ margin-top: 5px; padding-top: 3px; border-top: 1px solid #DCE5E5; display: flex; justify-content: space-between; font-size: 7.1pt; color: #5C6B75; letter-spacing: 0.04em; text-transform: uppercase; }}
+  .footer {{ margin-top: 4px; padding-top: 3px; border-top: 1px solid #DCE5E5; display: flex; justify-content: space-between; font-size: 6.95pt; color: #5C6B75; letter-spacing: 0.04em; text-transform: uppercase; }}
   strong.teal {{ color: #0F6B5D; }}
 </style>
 </head>
@@ -208,53 +231,53 @@ def build_html(s: dict[str, Any]) -> str:
 <div class="page">
   <div class="top-rule"></div>
   <div class="kicker-row">
-    <span>Empirical Mixed-Result Study · RTX 5090 (8B Scale)</span>
-    <span>01 / Complete 9-Arm Sealed Scorecard</span>
+    <span>Pre-Registered GitHub Seal ({s['prereg_sha']}) · 8B Empirical Study</span>
+    <span>01 / Complete 9-Arm Sealed Negative Result</span>
   </div>
-  <h1>When Does Internal Structure Predict Edit Interactions?</h1>
+  <h1>Static Structural Maps Are 0 for 3 vs. Pre-Sealed Shrinkage Across Edit Types</h1>
   <p class="subtitle">
-    A SHA-256 pre-reveal sealed study across <strong>{s['n_pairs_total']}</strong> test pairs and <strong>{s['n_rows_total']:,}</strong> test rows separating genuine structural signals from marginal saturation shrinkage, local Hessian interactions, and few-prompt probes.
+    A SHA-256 pre-reveal study across <strong>{s['n_test_pairs_total']} test pairs / {s['n_all_pairs_total']:,} total pairs ({s['n_rows_total']:,} test rows)</strong>: non-structural marginal saturation explains static map "gains," while a <strong>4-prompt empirical trial</strong> sets the reference benchmark.
   </p>
 
   <div class="kpi-strip">
     <div class="kpi">
-      <div class="num">2 / 5 / 2</div>
-      <div class="lbl">9 sealed arms: 2 struct wins, 5 shrk/add nulls, 2 losses</div>
+      <div class="num">0 / 3 (0 / 6)</div>
+      <div class="lbl">Sealed static map wins vs. shrunken sum (Arms 7–9 &amp; unconfirmed 1–6)</div>
     </div>
     <div class="kpi">
-      <div class="num">128 rows / 94p</div>
-      <div class="lbl">Expanded Llama tail; conformal tail PI cov 80.5% (up from 36.4%)</div>
+      <div class="num">40/128 vs. 80.5%</div>
+      <div class="lbl">Map top-K detection (shuf 44/128) vs. conformal tail PI95 coverage</div>
     </div>
     <div class="kpi">
-      <div class="num">+9.5% / +11.4%</div>
-      <div class="lbl">2nd-order grad vs. shrunken sum on disjoint &amp; steering arms</div>
+      <div class="num">12/280 (4.3%)</div>
+      <div class="lbl">Pairs tried via 4-prompt probe to catch ≥90% of τ&gt;0.10 collisions (vs 34/280 shrk)</div>
     </div>
     <div class="kpi">
       <div class="num">90/90 vs. 0/10</div>
-      <div class="lbl">Goodfire corpus slices vs. synthetic drills (11/20 counterexamples)</div>
+      <div class="lbl">Goodfire corpus slices vs. generic synthetic drills (11/20 counterexamples)</div>
     </div>
   </div>
 
-  <h2>1. Complete 9-Arm Sealed Pre-Reveal Scorecard (<code>tau = 0.05</code> Logits)</h2>
+  <h2>1. Complete 9-Arm Scorecard With Two-Way Intervals (<code>Pair</code> &amp; <code>Edit</code> 95% CIs Over Shrinkage)</h2>
   <table>
     <thead>
       <tr>
-        <th>Sealed Arm</th><th>Rows</th><th>Tail &gt;0.05</th><th>Add MAE</th><th>Shrunken MAE</th><th>Struct MAE</th><th>Grad / 4-Prompt</th><th>Shuf %</th><th>Tail PI95</th><th>Outcome</th>
+        <th>Sealed Arm</th><th>Test/Tot Pairs (Units)</th><th>Tail &gt;0.05</th><th>Add MAE</th><th>Shrunken MAE</th><th>Struct MAE</th><th>Struct Margin vs. Shrk (Pair · Edit CI)</th><th>Top-K Det</th><th>Status</th>
       </tr>
     </thead>
     <tbody>{rows_html}</tbody>
   </table>
 
-  <h2>2. 128-Row Tail, Non-Structural Shrinkage &amp; Real-Edit Dissociation</h2>
+  <h2>2. 128-Row Tail, Non-Structural Shrinkage &amp; Unclipped Stratum Dissociation</h2>
   <div class="fig-box">
     <img src="{fig9_uri}" alt="9-Arm Scorecard and Follow-Up Baselines" />
     <div class="caption">
-      <strong>Figure 1.</strong> (A) Across all 9 sealed arms, <code>shrunken_sum</code> explains much of the average-error drop in Goodfire 36p, LoRA, and Qwen <code>native_oproj</code> (<code>+21.5%</code>), whereas Qwen ASPD (<code>+18.9%</code> vs. <code>+1.2%</code> shuffled) retains genuine subspace signal. (B) On the <code>128</code>-row (<code>94</code>-pair) Llama tail, <code>map_structural</code> narrows tail MAE (<code>0.1197</code> vs. <code>0.1406</code>) with <code>80.5%</code> conformal tail PI coverage, while 4-prompt pair calibration reaches <code>0.0365</code> (<code>P@25=100%</code>). (C) <code>second_order_grad</code> beats <code>shrunken_sum</code> on disjoint cross-layer neurons (<code>+9.5%</code>) and steering (<code>+11.4%</code>) but fails on overlapping same-band pairs (<code>-65.8%</code>).
+      <strong>Figure 1.</strong> (A) Across all 9 arms ({s['n_test_pairs_total']} test pairs), static structure matches or trails <code>shrunken_sum</code> on all 3 new sealed arms and is unconfirmed (two-way CIs cross 0) on Arms 2 &amp; 4. (B) On Arm 7 (128 tail rows / 94 pairs), <code>map_structural</code> finds <code>40/128</code> collisions vs. <code>44/128</code> shuffled and <code>58/128</code> 4-prompt trial, despite <code>80%</code> conformal PI95 coverage. (C) Unclipped margins over <code>shrunken_sum</code>: <code>second_order_grad</code> improves disjoint cross-layer pairs (<code>+9.5%</code> pair CI only) but overshoots overlapping pairs (<code>−65.8%</code>); on steering, it is <code>+11.4%</code> vs. shrunken yet only <code>+3.8%</code> vs. addition.
     </div>
   </div>
 
   <div class="footer">
-    <span>Mapping Model Behavior · Michael Hernandez</span>
+    <span>Mapping Model Behavior · GitHub Pre-Reg Commit {s['prereg_sha']}</span>
     <span>Page 1 / 2</span>
   </div>
 </div>
@@ -262,45 +285,55 @@ def build_html(s: dict[str, Any]) -> str:
 <div class="page">
   <div class="top-rule"></div>
   <div class="kicker-row">
-    <span>Empirical Mixed-Result Study · Mechanism &amp; Literature</span>
-    <span>02 / Validation Boundaries &amp; Held Scale-Up</span>
+    <span>Pre-Registered GitHub Seal ({s['prereg_sha']}) · Triage &amp; Literature</span>
+    <span>02 / Collision Triage, Context Shift &amp; Papers</span>
   </div>
-  <h1>Feature Selectivity, Context Shift &amp; Literature Positioning</h1>
+  <h1>90%-Collision Pair Triage, Feature Selectivity &amp; Literature Context</h1>
+
+  <h2>3. Practical Benchmark: Pairs Tried to Catch ≥90% of Colliding Pairs (<code>τ = 0.10</code> Logits)</h2>
+  <table>
+    <thead>
+      <tr><th>Arm (Test Pairs / Units)</th><th>Colliding Pairs (Need ≥90%)</th><th>Solo Magnitude (Add)</th><th>Shrunken Sum</th><th>Shuffled Ctrl</th><th>Map Structural</th><th>2nd-Order Grad</th><th>4-Prompt Trial</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Arm 7 Llama Tail</strong> (280p / 175u)</td><td>12/280 (need 11)</td><td>{t7_10['by_predictor']['additive']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['additive']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t7_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['shrunken_sum']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t7_10['by_predictor']['shuffled_control']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['shuffled_control']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t7_10['by_predictor']['map_structural']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['map_structural']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t7_10['by_predictor']['second_order_grad']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['second_order_grad']['pct_pairs_tried_for_90pct']:.1f}%)</td><td><strong>{t7_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/280 ({t7_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%)</strong></td></tr>
+      <tr><td><strong>Arm 8 LoRA r=4</strong> (45p / 14u)</td><td>30/45 (need 27)</td><td>{t8_10['by_predictor']['additive']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['additive']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t8_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['shrunken_sum']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t8_10['by_predictor']['shuffled_control']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['shuffled_control']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t8_10['by_predictor']['map_structural']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['map_structural']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t8_10['by_predictor']['second_order_grad']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['second_order_grad']['pct_pairs_tried_for_90pct']:.1f}%)</td><td><strong>{t8_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/45 ({t8_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%)</strong></td></tr>
+      <tr><td><strong>Arm 9 Steering</strong> (45p / 14u)</td><td>5/45 (need 5)</td><td>{t9_10['by_predictor']['additive']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['additive']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t9_10['by_predictor']['shrunken_sum']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['shrunken_sum']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t9_10['by_predictor']['shuffled_control']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['shuffled_control']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t9_10['by_predictor']['map_structural']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['map_structural']['pct_pairs_tried_for_90pct']:.1f}%)</td><td>{t9_10['by_predictor']['second_order_grad']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['second_order_grad']['pct_pairs_tried_for_90pct']:.1f}%)</td><td><strong>{t9_10['by_predictor']['few_prompt_pair_cal']['pairs_tried_for_90pct']}/45 ({t9_10['by_predictor']['few_prompt_pair_cal']['pct_pairs_tried_for_90pct']:.1f}%)</strong></td></tr>
+    </tbody>
+  </table>
 
   <div class="fig-box fig-box-p2">
     <img src="{fig7_uri}" alt="Qwen3 Native vs ASPD and Role Tracking" />
     <div class="caption">
-      <strong>Figure 2.</strong> (A) 2×2 role tracking separates GPT-2 Small (3.1% balanced reversals) from Llama-3.1-8B (87.5%) and Qwen3-8B (76.0%). (B–C) On Qwen3 Layer 17 (k=16, matched norm), ASPD <code>o_proj</code> bleeds across all 32 attention heads (−4.21 vs. −0.16 head-isolated), explaining why subspace overlap beats addition (+18.9%) and shuffled (+1.2%), whereas <code>native_oproj</code> (+11.0% vs. +12.5% shuffled; +21.5% shrunken) reflects non-structural shrinkage.
+      <strong>Figure 2.</strong> 2×2 role tracking separates GPT-2 Small (3.1%) from 8B models (76%–88%), while Qwen3 Layer-17 ASPD <code>o_proj</code> bleeds across all 32 heads (−4.21 vs. −0.16 head-isolated). Post-hoc <code>shrunken_sum</code> shrinks the Qwen3 ASPD gain to an unconfirmed +5.2% (pair CI [−1.9%, +10.6%]) and explains Qwen3 <code>native_oproj</code> (+21.5% vs. +12.5% shuffled).
     </div>
   </div>
 
   <div class="callout">
-    <strong>Goodfire Validation Contrast &amp; Steering Null:</strong> Testing all 100 Goodfire groups × 32 matched controls gave <strong>90/90</strong> on Goodfire's own context slices vs. <strong>{s['n20_sup']}/20</strong> on counterexample probes (<strong>{s['n20_con']}/20</strong> contradicted) and <strong>0/10</strong> on generic synthetic templates. On contrastive activation steering (Arm 9), vector geometry loses to simple addition (−23.9%), and norm-matched random vectors still produce {st['random_norm_matched_mean_off_target_abs']:.3f} off-target logits (~65% of contrastive vectors' {st['contrastive_mean_off_target_abs']:.3f}).
+    <strong>Context Shift &amp; Base-Model Steering Check:</strong> Goodfire validation splits cleanly into <strong>90/90</strong> on Goodfire's own context slices vs. <strong>{s['n20_sup']}/20</strong> on counterexamples (<strong>{s['n20_con']}/20</strong> contradicted) and <strong>0/10</strong> on synthetic templates. On base Llama-3.1-8B steering (Arm 9), random norm-matched vectors induce {st['random_norm_matched_mean_off_target_abs']:.3f} off-target logits vs. {st['contrastive_mean_off_target_abs']:.3f} contrastive; vs. simple addition, <code>second_order_grad</code> gains only +3.8% (null), while <code>4-prompt trial</code> wins at +15.9%.
   </div>
 
-  <h2>3. Positioning Against Recent Composable-Intervention &amp; SAE Work</h2>
+  <h2>4. Literature Positioning (Verified Against Full Abstracts) &amp; Held Scale-Up</h2>
   <div class="lit-grid">
     <div class="lit-card">
-      <strong>arXiv:2610.21261 (SAE Compositionality):</strong> Documents SAE Additivity Residuals (SAR). We show when marginal saturation shrinkage (<code>shrunken_sum</code>) explains SAR vs. when weight-subspace overlap (ASPD) adds real signal.
+      <strong>Ma, Mei &amp; Sala (arXiv:2610.21261v2, SAE Compositionality):</strong> Boost MMLU-Pro combination ranking (0.587→0.779) by fitting pairwise models to <em>observed subset behavioral responses</em>—matching our finding that empirical 4-prompt trials succeed where zero-shot static maps fail.
     </div>
     <div class="lit-card">
-      <strong>arXiv:2606.27510 (Multiple Mediators):</strong> Warns of cross-mediator cascades. Our Step 9 split isolates where 2nd-order Taylor gradients work (+9.5% disjoint cross-layer) vs. fail (−65.8% overlapping saturation).
+      <strong>Vaidyanathan et al. (arXiv:2606.27510v2, Multiple Mediators):</strong> Prove patching interaction (INT) vanishes only in locally affine regimes and grows with activation distance, motivating empirical search and explaining our disjoint vs. overlapping split.
     </div>
     <div class="lit-card">
-      <strong>arXiv:2609.06951 (Steering Interference):</strong> Confirmed under seals: steering geometry fails (−23.9%) and random vectors drift (0.070 logits), while functional Hessians (+11.4% vs. shrk) &amp; 4-prompt probes still predict collisions.
+      <strong>Malla, Choi &amp; Choi (arXiv:2609.06951v4, Steering Interference):</strong> Evaluate LLM-judged open-ended instruction defaults across 24 behaviors; our base-model logit study confirms geometric failure (−23.9%) and random-vector off-target drift (0.070 logits).
     </div>
     <div class="lit-card">
-      <strong>arXiv:2407.06483 (Composable Interventions):</strong> Establishes intervention composition tests. We show evaluating a pair on just 4 held-out prompts (<code>+19.1%</code> to <code>+26.3%</code> over shrunken sum) is the strongest practical baseline.
+      <strong>Kolbeinsson et al. (arXiv:2407.06483v2, ICLR 2025):</strong> Study 310 macro-level intervention compositions (editing, compression, unlearning); we add micro-level baselines (<code>shrunken_sum</code> + 90%-triage via 4-prompt probes).
     </div>
   </div>
-
-  <h2>4. Research Stance: 8B First, Hold 27B–70B Until Cataloged &amp; Settled</h2>
-  <p style="margin: 2px 0 4px 0;">
-    <strong>27B–70B scaling is placed on hold.</strong> All local runs on 8B models (<strong>Llama-3.1-8B</strong>, <strong>Qwen3-8B</strong>, <strong>GPT-2 Small</strong>) are complete on RTX 5090 (32 GB), with all 7 SHA-256 forecast seals verified and code/tests committed in <code>scripts/01</code>–<code>10</code> and <code>results/atlas/index.html</code>. Before moving to multi-GPU 27B–70B runs, remaining 8B questions (why static map structure only separates from shrinkage on ASPD and severe tail errors) should be settled, and any future larger-model test should target a model with an established public feature catalog (e.g., <code>Gemma-2-27B</code> Gemma Scope or cataloged <code>Llama-3.3-70B</code>).
+  <p style="margin: 2px 0 0 0; font-size: 7.7pt;">
+    <strong>Research Stance:</strong> 27B–70B runs remain on hold until these 8B baselines settle; any eventual scale-up will target cataloged models (e.g., <code>Gemma-2-27B</code> Gemma Scope or cataloged <code>Llama-3.3-70B</code>).
   </p>
 
   <div class="footer">
-    <span>Mapping Model Behavior · Full Scorecard in RESULTS.md</span>
+    <span>Mapping Model Behavior · Full Logs &amp; Hashes in RESULTS.md &amp; results/forecasts/PREREGISTERED_HASHES.json</span>
     <span>Page 2 / 2</span>
   </div>
 </div>

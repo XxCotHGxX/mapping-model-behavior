@@ -1,63 +1,82 @@
-# When Two AI Edits Combine, When Does an Internal Map Predict Side Effects—and When Does Simple Math Do Just as Well?
-### A Plain-Language Guide to Our 9-Test Empirical Study (No AI Background Required)
+# Why Static AI Brain Maps Failed to Beat Simple Math—and What Actually Works Instead
+### A Plain-Language Guide to Our Sealed Negative-Result Study (No AI Background Required)
 
-**Author:** Michael Hernandez · **Hardware Used:** 1× Desktop Graphics Card (NVIDIA RTX 5090, 32 GB) · **Models Tested:** Llama-3.1-8B, Qwen3-8B, GPT-2 Small
+**Author:** Michael Hernandez · **Hardware Used:** 1× Desktop Graphics Card (NVIDIA RTX 5090, 32 GB) · **Public Pre-Registration:** [https://github.com/XxCotHGxX/mapping-model-behavior](https://github.com/XxCotHGxX/mapping-model-behavior) (pre-reveal seal `d9932bc103`)
 
 > **The 30-Second Summary**
 >
-> Engineers increasingly adjust small parts inside large AI models—turning off groups of memory cells, adding lightweight fine-tuning patches (**LoRA**), or nudging internal signals (**steering**). Normally those edits are tested one at a time. When two edits are applied together, their effects can stop simply adding up.
+> Engineers increasingly adjust small parts inside large AI models—dialing down memory-cell clusters, adding lightweight fine-tuning patches (**LoRA**), or nudging hidden signals (**steering**). Normally edits are checked one at a time. When two edits run together, their side effects can stop adding cleanly.
 >
-> Rather than claiming one universal forecasting tool works everywhere, we ran **9 digitally locked ("sealed-envelope") benchmark tests** spanning **603 held-out edit pairs** and **8,402 test predictions** on three open AI models to find out *when* an internal map actually beats simple mathematical shortcuts. The result is an honest mixed record (**2 clear structural wins**, **5 ties/near-additive cases**, and **2 losses**): a simple **"diminishing-returns" rule** explains much of what looked like map signal on routine edits, **testing a pair on just 4 quick sample sentences beats every map and formula**, and **bigger model scale-ups remain on hold** until these 8-billion-dial lessons settle.
+> We ran **9 digitally sealed ("sealed-envelope") benchmark tests** spanning **`603` held-out edit pairs** (**`1,212` total pairs**, **`8,402` test predictions**) on `Llama-3.1-8B`, `Qwen3-8B`, and `GPT-2 Small`. To prevent hindsight drift, Arms 7–9 were re-run from a clean checkout after hashing and pushing our sealed forecast files publicly to GitHub first (`d9932bc103`).
+>
+> **The result is a sealed negative result on static structural maps:**
+> * **0 for 3** against a pre-sealed *"diminishing-returns"* formula (`shrunken_sum`) on Arms 7–9, and **0 for 6 confirmed** on legacy Arms 1–6 once post-hoc shrinkage and uncertainty ranges (by pair and by shared edit unit) are checked.
+> * **What actually works:** testing a combined pair on just **4 quick sample sentences** (`few_prompt_pair_cal`) is the clear reference benchmark everything else chases—catching **90% (`11/12`) of serious collisions (`>0.10`)** by flagging just **`12/280` (`4.3%`)** pairs, compared with **`34/280` (`12.1%`)** for diminishing-returns math and **`202/280` (`72.1%`)** from solo magnitude alone.
+> * Larger **27B–70B multi-GPU runs remain on hold** until these 8B findings settle.
 
 ---
 
-## 1. Why Combining AI Edits Can Go Wrong (And How We Tested It Honestly)
+## 1. How We Tested Without Wishful Thinking (And Pre-Registered Publicly)
 
-Think of combining two AI adjustments like giving two medications together. Even if Adjustment A works cleanly alone and Adjustment B works cleanly alone, running both inside the same AI assembly line can produce a smaller effect (diminishing returns), cancel out, or spill over into an unrelated skill.
+Think of stacking two AI edits like combining two medications. Even if Edit A behaves cleanly alone and Edit B behaves cleanly alone, applying both together can saturate (diminishing returns), cancel out, or disrupt an unrelated skill.
 
-To prevent ourselves from cherry-picking flattering examples, we locked every prediction rule behind three safeguards:
-1. **32 Random Decoys per Published Feature:** Every published "brain-map" cell group had to beat **32 same-sized random groups** from the same AI layers after false-alarm filtering.
-2. **Digital Sealed Envelopes (SHA-256 Locking):** Across all **9 tests (8,402 predictions)**, our software wrote and cryptographically locked every forecast *before* running the combined AI edits—including recording all arms where our map failed or tied.
-3. **Stronger Non-Structural Baselines:** Alongside our **Scrambled-Map Sanity Check**, we added three direct rivals requested during review:
-   * **Diminishing-Returns Formula (`shrunken_sum`):** A simple curve that expects combined edits to saturate slightly based only on each edit's solo size—using **zero information** about where switches sit inside the AI.
-   * **Local Slope / Calculus Estimate (`second_order_grad`):** A mathematical measure of how sensitively Edit A changes the exact moment Edit B starts nudging the model.
-   * **4-Prompt Pair Check (`few_prompt_pair_cal`):** Measuring both edits together on just **4 separate sample sentences** first, then predicting how they behave on fresh sentences.
-
----
-
-## 2. What All 9 Locked Tests Showed: An Honest Mixed Record (2 Wins / 5 Ties / 2 Losses)
-
-| Test Arm | What Kind of Edits | Colliding Cases `>0.05` (Pairs) | Does the Internal Map Beat Simple Diminishing-Returns Math? |
-|---|---|---:|---|
-| **1. Llama Pilot (`36` pairs)** | Goodfire cell clusters | 4 rows (`3` pairs) | **Tie** — Map gains `+57.3%` over addition, but diminishing-returns math gets `+58.7%`. |
-| **2. Llama Wide (`320` pairs)** | Goodfire cell clusters | 11 rows (`9` pairs) | **Map win (`+24.5%` vs `+19.6%`)**, *but* early warning bands missed 7/11 collisions (`36.4%`). |
-| **3. Small GPT-2 (`24` pairs)** | Learned pathways | 6 rows (`4` pairs) | **Loss** — Small training data caused both formulas to overfit (`3.2×` worse than addition). |
-| **4. Qwen3 Learned Paths (`30` pairs)** | Attention-layer pathways | 95 rows (`15` pairs) | **Map win (`+18.9%` vs `+14.4%`, scrambled `+1.2%`)** — Bleed across 32 channels needs the map. |
-| **5. Qwen3 Raw Wires (`30` pairs)** | Raw layer wires | 19 rows (`10` pairs) | **Null** — Diminishing-returns math (`+21.5%`) explains why even a scrambled map got `+12.5%`. |
-| **6. Qwen3 Single Cells (`30` pairs)** | Native memory cells | 16 rows (`10` pairs) | **Already additive** — Memory cells barely interfere with one another (`0.0224` error). |
-| **7. Llama Colliding Tail (`5,040` tests)** | 220 Goodfire clusters | **128 rows (`94` pairs)** | **Tie overall (`+30.7%` vs `+32.1%`)**, *but* map lowers severe tail error (`0.120` vs `0.141`) & hits **`80.5%` warning-band catch**. **4 sample sentences win overall (`+45.1%`)**. |
-| **8. Real Edit: LoRA Patches (`540` tests)** | Rank-4 weight patches | 144 rows (41 pairs) | **Tie (`+35.5%` vs `+36.5%`)** — Calculus slope improves (`+38.4%`), and **4 sample sentences win (`+53.2%`)**. |
-| **9. Real Edit: Steering (`540` tests)** | Nudging hidden signals | 46 rows (29 pairs) | **Map loses (`-23.9%` vs addition)** — **Calculus slope (`+11.4%` vs math, `91.3%` catch)** and **4 sample sentences (`+15.9%`) win**. |
+To avoid cherry-picking favorable runs, every claim passed four strict checks:
+1. **32 Random Decoys per Published Feature:** Every published brain-map cluster had to beat **32 same-sized random groups** from the same AI layers after false-alarm filtering.
+2. **Public Pre-Reveal GitHub Seal (`d9932bc103`):** For Arms 7–9, we wrote our SHA-256 forecast hashes (`PREREGISTERED_HASHES.json`) and pushed them to public GitHub *before* revealing the clean-checkout runs (`scripts/11_seal_arms_7_to_9.py` → `git push` → `scripts/12_reveal_arms_7_to_9.py`).
+3. **Both Pair & Edit-Unit Uncertainty Ranges:** Pairs share edits (for instance, `175` clusters across `280` pairs, `14` LoRA patches across `45` pairs, and `14` steering vectors across `45` pairs). We therefore compute 95% confidence ranges clustered **both by pair and by shared edit unit**.
+4. **Three Non-Map Rivals:**
+   * **Diminishing-Returns Formula (`shrunken_sum`):** Expects combined edits to flatten slightly based only on solo sizes—using **zero wiring information**.
+   * **Local Calculus Slope (`second_order_grad`):** Measures how sensitively Edit A changes the moment Edit B nudges the model.
+   * **4-Prompt Pair Check (`few_prompt_pair_cal`):** Runs both edits together on just **4 disjoint sentences** first, then predicts fresh held-out sentences.
 
 ---
 
-## 3. Four Takeaways Explained Without Jargon
+## 2. All 9 Sealed Tests vs. Diminishing-Returns Math (**0/3 Pre-Sealed; 0/6 Confirmed Legacy**)
 
-1. **A Good Part of Earlier Map "Gains" Was Really Simple Diminishing Returns:**
-   Earlier on Qwen3 raw wires, even a scrambled map improved predictions by `12.5%`. Adding our new **Diminishing-Returns Baseline** solved the mystery: because two strong edits naturally saturate slightly when stacked, a non-structural shrinkage rule explains `+21.5%` on Qwen3 raw wires, `+58.7%` on our 36-pair Llama pilot, and matches the overall average accuracy of the map on the new `5,040`-test Llama run (`+32.1%` vs `+30.7%`).
-2. **Expanding Collisions From `11` to `128` Exposed Where Structure *and* Calculus Matter:**
-   Our earlier `320`-pair test only caught **11 colliding tests** across **9 pairs**, and its fixed-width warning bands covered only **4 out of 11 (`36.4%`)**. By prioritizing pairs already active on the same skills and widening warning bands for larger solo edits, we tested **`128` colliding rows across `94` pairs**: the map lifted collision-band catch rate to **`80.5%`** and cut severe collision error lower than simple shrinkage (`0.1197` vs `0.1406`). Even more revealing: when two disjoint clusters sat in **different layers** (`59` collisions), the **calculus slope estimate beat diminishing-returns math by `+9.5%`**; when clusters overlapped in the **same layers** (`49` collisions), smooth calculus overshot badly (`-65.8%`), showing two physically distinct interaction mechanisms.
-3. **Published Brain Maps Pass `90/90` on Author Examples—Far Less Elsewhere:**
-   When we tested 100 Goodfire cell clusters on held-out examples from Goodfire's own text distribution, **`90/90` passed decoy checks**. When tested against tricky targeted counterexamples, only **`11/20` held up (`8` contradicted, `1` shortcut)**. And **`0/10`** narrow formula clusters generalized to broad textbook math or copying templates.
-4. **Testing 4 Sample Sentences Beats Every Map and Formula on Hard Collisions:**
-   Across the colliding Llama tail (**`+45.1%`** overall, **`100%` of the top 25 severe collisions spotted**), LoRA patches (**`+53.2%`**), and activation steering (**`+15.9%`**), trying both edits together on just **4 disjoint prompts** beat every $O(N)$ map, shrinkage, and gradient predictor. On steering, norm-matched random nudges also caused **`0.070`** units of off-target drift (compared to **`0.107`** for real behavioral steering vectors), echoing recent findings (`arXiv:2609.06951`) that steering side effects reflect model defaults rather than vector geometry.
+| Sealed Test Arm | Edit Type (`Test / Total` Pairs; Shared Edits) | Collisions `>0.05` (Pairs) | Map vs. Addition | Map Margin vs. Diminishing-Returns (`shrunken_sum`) | Candid Verdict |
+|---|---|---:|---:|---|---|
+| **1. Llama Pilot** | 16 Goodfire clusters (`16/36`; `14` edits) | 4 (`3p`) | `+57.3%` | `-3.4%` (`pair [-20.5, +2.7]`, `edit [-29.3, +9.2]`) | **Tie** (shrinkage matches) |
+| **2. Llama Wide** | 100 Goodfire clusters (`160/320`; `96` edits) | 11 (`9p`) | `+24.5%` | `+6.1%` (`pair [-3.1, +15.8]`, `edit [-5.3, +24.5]`) | **Unconfirmed** (range crosses zero; detected only `5/11`) |
+| **3. Small GPT-2** | ASPD paths (`12/24`; `18` edits) | 6 (`4p`) | `-216.0%` | `-26.0%` (`pair [-141.1, +14.0]`, `edit [-376.1, +31.1]`) | **Loss** (small-sample overfit) |
+| **4. Qwen3 Paths** | ASPD attention paths (`15/30`; `9` edits) | 95 (`15p`) | `+18.9%` | `+5.2%` (`pair [-1.9, +10.6]`, `edit [-7.9, +15.9]`) | **Unconfirmed** (range crosses zero) |
+| **5. Qwen3 Wires** | Native raw wires (`15/30`; `10` edits) | 19 (`10p`) | `+11.0%` | `-13.5%` (`pair [-26.2, -0.0]`, `edit [-32.4, +7.7]`) | **Loss / Null** (shrinkage explained scrambled map) |
+| **6. Qwen3 Cells** | Native memory cells (`15/30`; `10` edits) | 16 (`10p`) | `+1.8%` | `-1.4%` (`pair [-11.4, +8.5]`, `edit [-19.4, +17.8]`) | **Near-additive** |
+| **7. Llama Tail [Pre-Sealed]** | 220 Goodfire clusters (`280/560`; `175` edits; `5,040` rows) | **128 (`94p`)** | `+30.7%` | **`-2.0%`** (`pair [-5.6, +1.4]`, `edit [-10.7, +3.0]`) | **Loss/Tie vs math**; detects `40/128` vs scrambled `44/128`; **4-Prompt wins (`+45.1%`)** |
+| **8. Real LoRA [Pre-Sealed]** | Rank-4 weight patches (`45/91`; `14` adapters; `540` rows) | 144 (`41p`) | `+35.5%` | **`-1.5%`** (`pair [-11.2, +6.5]`, `edit [-20.1, +12.5]`) | **Tie**; **4-Prompt wins (`+53.2%`, `+26.3%` over math)** |
+| **9. Real Steering [Pre-Sealed]** | Signal nudges (`45/91`; `14` vectors: `10` behavioral + `4` random) | 46 (`29p`) | `-23.9%` | **`-14.1%`** (`pair [-32.2, -1.1]`, `edit [-45.1, +3.4]`) | **Map loses**; calculus is only **`+3.8%` vs add** (null); **4-Prompt wins (`+15.9%`)** |
+
+*Total across all 9 arms:* **`603` held-out test pairs** (**`1,212` total pairs**, **`8,402` test rows**). Note carefully why detection and coverage differ: in Arm 7, **`80.5%` (`103/128`)** is how often the map's 95% warning band spans the true outcome on collisions (*interval coverage*), **not** how many collisions it flags (`top-128` detection is only **`40/128` (`31.2%`)**, slightly *behind* the scrambled map's **`44/128` (`34.4%`)** and diminishing-returns math's **`43/128` (`33.6%`)**).
 
 ---
 
-## 4. Connecting to Current AI Research & Holding Larger Models
+## 3. How Many Pairs Have to Be Tried Live to Catch 90% of Serious Collisions?
 
-* **How this fits recent studies:** Our 9 tests bridge four active threads: why sparse feature edits fail additivity (`arXiv:2610.21261`), why multi-step paths inside an AI create hidden cross-layer interactions (`arXiv:2606.27510`), why steering vector angles fail to predict interference (`arXiv:2609.06951`), and how composing real interventions (`arXiv:2407.06483`) benefits from tiny 4-prompt validation probes.
-* **Why 27B–70B model runs are currently on hold:** Everything above ran locally on a single 32 GB desktop GPU (`Llama-3.1-8B` takes ~16 GB just to load). Larger `27B–70B` models require `54–140+ GB` of multi-GPU server memory, and we are **holding any larger-model runs** until these 8-billion-dial questions are settled. If we later scale up, we will target models that already have public feature/community catalogs (such as `Gemma-2-27B` or `Llama-3.3-70B`) rather than uncataloged weights.
+Rather than scoring formulas in the abstract, a practical question is **triage**: if an engineering rule sorts pairs from riskiest to safest, how many combined pairs must be run live to catch **90% of all substantive collisions**?
+
+| Arm (Serious Collisions `>0.10`) | 4 Sample Sentences (`few_prompt`) | Diminishing-Returns (`shrunken_sum`) | Internal Map (`map_structural`) | Scrambled Map (`shuffled`) | Local Calculus (`2nd_order`) | Solo Size (`additive`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Arm 7: Llama Tail** (need `11/12` in `280` pairs) | **`12/280` (`4.3%`)** | `34/280` (`12.1%`) | `35/280` (`12.5%`) | `35/280` (`12.5%`) | `40/280` (`14.3%`) | `202/280` (`72.1%`) |
+| **Arm 8: Rank-4 LoRA** (need `27/30` in `45` pairs) | **`27/45` (`60.0%`)** | `35/45` (`77.8%`) | `35/45` (`77.8%`) | `32/45` (`71.1%`) | `28/45` (`62.2%`) | `33/45` (`73.3%`) |
+| **Arm 9: Steering** (need `5/5` in `45` pairs) | **`11/45` (`24.4%`)** | `30/45` (`66.7%`) | `20/45` (`44.4%`) | `45/45` (`100.0%`) | `15/45` (`33.3%`) | `39/45` (`86.7%`) |
+
+*(At the softer `>0.05` threshold in Arm 7, where `94/280` pairs exceed `0.05`, all rules require `70%–81%` of pairs to reach 90% recall—showing why screening focuses on larger `>0.10` collisions first.)*
+
+---
+
+## 4. Four Plain-English Takeaways & Current Literature Context
+
+1. **Diminishing Returns Explained Earlier Structural Hopes (`0/3` Pre-Sealed; `0/6` Confirmed):**
+   When two strong edits run together, they saturate naturally. Once we pitted static maps against a pre-sealed curve that only knows each edit's solo size (`shrunken_sum`), the static map finished behind in all 3 new arms (`-2.0%`, `-1.5%`, `-14.1%`) and held zero statistically confirmed wins across Arms 1–6 (even the two legacy +5% to +6% margins on Llama 320p and Qwen3 Paths cross zero under both pair and edit intervals).
+2. **Local Calculus Helps Only on Smooth Cross-Layer Cascades—Not Everywhere:**
+   Splitting Arm 7 showed two mechanisms: when disjoint clusters sit in separate layers (`59` collisions), local calculus beat shrinking math (`+9.5%`, pair `[+3.4%, +15.5%]`, edit `[-1.9%, +21.8%]`); when they share layers (`49` collisions), local calculus blew up (`-65.8%`). On Arm 9 steering, local calculus looked good against `shrunken_sum` (`+11.4%`) only because `shrunken_sum` itself performed badly (`-8.6%` vs addition); compared cleanly against simple addition, calculus was just **`+3.8%` (`[-6.9%, +13.6%]`, null)**.
+3. **Published Labels (`90/90` vs `0/10`) & Steering Off-Target Drift (`arXiv:2609.06951`):**
+   Goodfire cell clusters pass `90/90` decoy tests on examples drawn from the authors' own corpus contexts, `11/20` on targeted counterexamples (`8` failed), and `0/10` on broad textbook drills. On steering, matching vector size with random directions still caused **`0.070`** off-target shift vs **`0.107`** for behavioral vectors.
+4. **Positioned Directly Against Four Verified Papers & Holding Larger Models:**
+   * **`arXiv:2610.21261v2` (Ma, Mei & Sala):** Improves MMLU-Pro pairwise SAE ranking (`0.587→0.779`) by fitting predictors to *observed subset responses*—conceptually matching our **4-prompt empirical trial** rather than zero-shot static wiring maps (which go `0/3` vs shrinkage).
+   * **`arXiv:2606.27510v2` (Vaidyanathan, Arbour, Mueller, Niekum & Jensen):** Proves activation-patching interaction (`INT`) vanishes only in locally affine regimes and grows with activation distance—clarifying why smooth second-order slopes work on disjoint cross-layer chains (`+9.5%`) yet fail under same-layer overlap (`-65.8%`).
+   * **`arXiv:2609.06951v4` (Malla, Choi & Choi):** Tests multi-behavior activation steering (`Llama-3-8B`, `Qwen2.5-7B`) with LLM-judged open-ended outputs and finds steering interferes via model defaults rather than clean vector geometry—consistent with our base-model logit finding (`-23.9%` geometric loss and `0.070` random-vector drift).
+   * **`arXiv:2407.06483v2` (Kolbeinsson et al., ICLR 2025):** Benchmarks `310` macro-level model intervention compositions across benchmarks—contrasting cleanly with our micro-level baseline (`shrunken_sum` and `4-prompt` collision triage).
+   * Multi-GPU **`27B–70B` scaling remains on hold** while we settle why tiny live probes outperform static wiring maps at 8B scale.
 
 ---
 
@@ -65,9 +84,8 @@ To prevent ourselves from cherry-picking flattering examples, we locked every pr
 
 | Technical Term | Plain-English Meaning |
 |---|---|
-| **8B / 27B / 70B Parameters** | Number of internal numerical dials inside the AI (8 billion vs. 70 billion). Larger models need more GPU memory just to load. |
-| **Goodfire Clusters / ASPD Paths / LoRA / Steering** | Four ways to modify an AI: editing published memory-cell teams, editing layer-wide learned pathways, adding small weight patches (`LoRA`), or nudging signal vectors (`Steering`). |
-| **Shrunken Sum (`shrunken_sum`)** | Our non-structural diminishing-returns baseline that shrinks `Edit A + Edit B` using only solo edit sizes. |
-| **2nd-Order Grad (`second_order_grad`)** | Calculus cross-term measuring how each edit shifts the sensitivity of the other—accurate for smooth cross-layer cascades, fragile on overlapping switches. |
-| **4-Prompt Cal (`few_prompt_pair_cal`)** | Measuring both edits together on just 4 separate sample sentences before predicting held-out tasks. |
-| **Tail MAE & Tail PI95 Coverage** | Average error specifically on the harder cases where `Edit A + Edit B` misses by `>0.05` confidence units, and how often our 95% warning band catches the real outcome on those collisions. |
+| **Pre-Sealed vs. Unconfirmed** | Arms 7–9 predictions were hashed and pushed to GitHub *before* testing (`pre-sealed`). Legacy Arms 1–6 margins over `shrunken_sum` had their baseline added afterward (`post-hoc`) and overlapping confidence ranges (`unconfirmed`). |
+| **Pair vs. Shared-Edit CI** | Uncertainty ranges computed both by treating each pair as a cluster *and* by resampling over the underlying `175` / `14` / `14` individual edits so popular edits do not inflate certainty. |
+| **Detection (`Hits/K`) vs. Band Coverage** | **Detection (`40/128`)** counts how many of the real top-128 collisions the predictor ranks in its own top 128; **band coverage (`80.5%`)** checks whether the true outcome landed inside the predicted 95% error bar. |
+| **90%-Collision Pair Triage** | How many pairs (`e.g. 12/280 = 4.3%`) must be run live in ranked order to catch at least 90% of serious (`>0.10`) collisions. |
+| **4-Prompt Trial (`few_prompt_pair_cal`)** | Measuring the joint effect of Edit A + Edit B directly on 4 separate sample sentences before forecasting fresh held-out prompts. |

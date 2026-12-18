@@ -1,29 +1,23 @@
-# Empirical Research Brief: When Does Internal Structure Predict Interactions Between AI Edits?
+# Empirical Technical Brief: A Sealed Negative Result on Static Structural Maps for Predicting AI Edit Interactions
 
-**Prepared by:** Michael Hernandez · **Local Hardware:** 1× NVIDIA GeForce RTX 5090 (32 GB VRAM) · **Models Studied:** `Llama-3.1-8B`, `Qwen3-8B`, `GPT-2 Small`
+**Prepared by:** Michael Hernandez · **Hardware:** 1× NVIDIA GeForce RTX 5090 (32 GB VRAM) · **Public Pre-Registration:** `https://github.com/XxCotHGxX/mapping-model-behavior` (commit `d9932bc103`)
 
-## Executive Summary (Mixed-Result Record Across 9 Sealed Arms)
+## Executive Summary (0 for 3 Sealed vs. `shrunken_sum`; 0 for 6 Confirmed Over Post-Hoc `shrunken_sum`)
 
-Rather than assuming structural maps universally forecast joint-edit interactions, we evaluate **when internal structure adds signal beyond non-structural baselines** across **9 SHA-256 pre-reveal sealed arms** (**603** test pairs, **8,402** test rows; **2 / 5 / 2** record: 2 static-structure wins beyond shrinkage, 5 shrinkage/near-additive nulls, and 2 static-structure losses):
-1. **The 2 arms where static structure adds verified signal beyond shrinkage &amp; shuffled controls:**
-   * **Qwen3-8B ASPD `o_proj`** (`150` rows, `95` non-additive `>0.05` across `15` pairs): `subspace_structural` achieves **`+18.9%`** MAE reduction vs. addition (`0.2621 → 0.2126`, CI `[5.9%, 30.3%]`), outperforming post-hoc `shrunken_sum` (`0.2243`, `+14.4%`) and `shuffled_control` (`+1.2%`) due to Layer-17 cross-head bleed across all 32 attention heads.
-   * **Llama-3.1-8B 320-Pair Stratified** (`1,600` rows, `11` non-additive `>0.05` across `9` pairs): `map_structural` (`0.0135`, **`+24.5%`**) edges out post-hoc `shrunken_sum` (`0.0144`, `+19.6%`) and `shuffled_control` (`-4.3%`). *Caveat:* the original homoscedastic 95% PI (`width 0.052`) covered only **`4/11` (`36.4%`)** tail rows (`P@11 = R@11 = 45.5%`).
-2. **The 5 nulls where non-structural marginal saturation (`shrunken_sum`) or near-additivity explains the overall error (`Qwen3 Native MLP` near-additive `+1.8%`, plus the 4 shrinkage-matched arms below):**
-   * **Llama-3.1-8B Collision-Enriched Tail (`5,040` rows, `128` non-additive `>0.05` across `94` pairs):** `shrunken_sum` (`0.0156`, `+32.1%`) matches `map_structural` (`0.0159`, `+30.7%`) overall (`-2.0%` vs shrunken, CI `[-5.6%, +1.4%]`), though `map_structural` narrows tail MAE (`0.1197` vs `0.1406`) and achieves **`80.5%`** conformal tail PI coverage.
-   * **Qwen3 Native `o_proj`** (`+11.0%` struct vs `+12.5%` shuffled): post-hoc `shrunken_sum` gets **`+21.5%`** (`0.0200`), proving a non-structural per-task offset explained the apparent shuffled gain. **Llama 36p** (`+57.3%` struct vs `+58.7%` shrunken) and **Rank-4 LoRA** (`+35.5%` struct vs `+36.5%` shrunken, `144` tail rows / `41` pairs) show the same shrinkage pattern.
-3. **The 2 static-structure losses (small-`n` GPT-2 overfitting, plus steering geometry failure where local derivatives still win):**
-   * **GPT-2 Small ASPD (`72` rows):** small-`n` ridge overfits (`-216.0%` vs `0.0164` additive).
-   * **Contrastive Activation Steering (`540` rows, `46` tail / `29` pairs):** vector geometry (`-23.9%` vs add) and `shrunken_sum` (`-8.6%`) both lose to addition (`0.0206`), and norm-matched random vectors induce `0.070` off-target logits (~65% of contrastive vectors' `0.107`). Meanwhile, **`second_order_grad` beats `shrunken_sum` by `+11.4%`** (CI `[+4.5%, +18.0%]`, `91.3%` tail PI coverage) and also beats it by **`+9.5%`** on disjoint cross-layer neuron pairs (`59` tail rows), while breaking down on overlapping communities (`-65.8%`).
-4. **Best practical interaction predictor & catalog validity boundary:**
-   * Measuring a pair on just **`4` disjoint prompts (`few_prompt_pair_cal`)** outperforms every $O(N)$ rule across all high-interaction arms (`+19.1%` over `shrunken_sum` on Llama tail with **`100%` `Precision@25`**, `+26.3%` on LoRA, `+22.5%` on Steering).
-   * In Goodfire community validation (`× 32` matched controls), **`90/90` passed on Goodfire's own held-out corpus slices**, versus **`11/20` on targeted counterexample probes** (`8/20` contradicted) and **`0/10` on broad synthetic transfers**.
+Across **9 SHA-256 pre-reveal sealed arms** spanning **`603` held-out test pairs / `1,212` total pairs (`8,402` test rows)** on `Llama-3.1-8B`, `Qwen3-8B`, and `GPT-2 Small`, static map/subspace structure does **not** consistently outperform a non-structural marginal saturation rule (`shrunken_sum`)—while a lightweight **4-prompt empirical trial (`few_prompt_pair_cal`)** emerges as the practical reference baseline everything else is chasing:
 
----
-
-## Literature Positioning & Next-Step Hardware Stance
-
-* **`arXiv:2610.21261` (SAE Additivity Residuals):** We separate structural interaction signal (ASPD cross-head bleed) from marginal saturation (`shrunken_sum`).
-* **`arXiv:2606.27510` (Multiple-Mediator Interactions):** Our disjoint (`+9.5%`) vs. overlapping (`-65.8%`) split maps directly onto smooth cascading vs. saturating multi-mediator regimes.
-* **`arXiv:2609.06951` (Steering Defaults vs. Directions):** Confirmed under seals (`-23.9%` for vector geometry; norm-matched random off-target drift `0.070` vs `0.107`).
-* **`arXiv:2407.06483` (Composable Interventions):** Across LoRA, steering, and unit ablations, `few_prompt_pair_cal` establishes a strong empirical benchmark (`+19%` to `+26%` over `shrunken_sum`).
-* **Scale-Up Held:** `27B–70B` experiments remain **on hold** until these 8B baselines settle; any eventual scale-up will target models with established public feature catalogs (e.g., `Gemma-2-27B` Gemma Scope or cataloged `Llama-3.3-70B`).
+1. **0 for 3 on Pre-Sealed Arms 7–9 (Run From Clean GitHub-Pushed Checkout `d9932bc103`):**
+   * **Arm 7 (`Llama-3.1` 220-community tail, `280/560` pairs spanning `175` communities, `5,040` rows, `128` tail `>0.05` across `94` pairs):** `map_structural` (`0.0159`) trails pre-sealed `shrunken_sum` (`0.0156`, **`-2.0%`**, pair 95% CI `[-5.6%, +1.4%]`, edit 95% CI `[-10.7%, +3.0%]`). `80.5%` (`103/128`) is tail **interval coverage**, *not* detection; on top-`128` detection, `map_structural` finds **`40/128` (`31.2%`)**, trailing `shuffled_control` (`44/128`, `34.4%`) and `shrunken_sum` (`43/128`, `33.6%`), while `few_prompt_pair_cal` finds **`58/128` (`45.3%`; `25/25` at `K=25`)**.
+   * **Arm 8 (`Llama-3.1` Rank-4 LoRA, `45/91` pairs spanning `14` adapters, `540` rows, `144` tail across `41` pairs):** `map_structural` (`0.0631`, `+35.5%` vs add) ties `shrunken_sum` (`0.0621`, `+36.5%`; margin `-1.5%`, pair `[-11.2%, +6.5%]`, edit `[-20.1%, +12.5%]`), while **`few_prompt_pair_cal` reaches `0.0458` (`+53.2%` vs add; `+26.3%` vs `shrunken_sum`, pair `[+17.7%, +33.8%]`, edit `[+7.3%, +41.5%]`)**.
+   * **Arm 9 (`Llama-3.1` Contrastive Steering, `45/91` pairs spanning `14` vectors [`10` contrastive + `4` norm-matched random], `540` rows, `46` tail across `29` pairs):** Vector geometry loses `-23.9%` vs. simple addition (`0.0256` vs `0.0206`; `-14.1%` vs `shrunken_sum`, pair `[-32.2%, -1.1%]`, edit `[-45.1%, +3.4%]`). Against simple addition, `second_order_grad` is only **`+3.8%` (`[-6.9%, +13.6%]`, null)** even though it is `+11.4%` vs `shrunken_sum` (since `shrunken_sum` itself lost `-8.6%` to addition). Only **`few_prompt_pair_cal` (`0.0174`) beats simple addition (`+15.9%`, CI `[+7.3%, +23.0%]`)**.
+2. **0 for 6 Unconfirmed on Legacy Arms 1–6 Once Post-Hoc `shrunken_sum` & Two-Way CIs Are Added:**
+   * **Arm 2 (`Llama 320p`, `160/320` pairs, `96` communities):** `+6.1%` over post-hoc `shrunken_sum`, pair CI `[-3.1%, +15.8%]`, edit CI `[-5.3%, +24.5%]` — **unconfirmed**.
+   * **Arm 4 (`Qwen3 ASPD`, `15/30` pairs, `9` test groups):** `+5.2%` over post-hoc `shrunken_sum`, pair CI `[-1.9%, +10.6%]`, edit CI `[-7.9%, +15.9%]` — **unconfirmed**.
+   * Arms 1, 3, 5, 6: `-3.4%` (Llama 36p), `-26.0%` (GPT-2 small-`n` overfit, `-216.0%` vs add), `-13.5%` (Qwen Native `o_proj`), `-1.4%` (Qwen Native MLP, near-additive).
+3. **Practical 90%-Collision Pair-Triage Benchmark (`τ = 0.10` Substantive Collisions):**
+   * **Arm 7 (`12/280` colliding pairs, need `11`):** Solo magnitude (`additive`) needs **`202/280` (`72.1%`)**; **`shrunken_sum` cuts this 6× to `34/280` (`12.1%`)** (`map_structural` `35/280` = zero map advantage); **`few_prompt_pair_cal` drops it to `12/280` (`4.3%`)**.
+   * **Arm 8 LoRA (`30/45` colliding):** `shrunken_sum` `35/45`, `few_prompt_pair_cal` **`27/45` (`60.0%`)**. **Arm 9 Steering (`5/45` colliding):** `shrunken_sum` `30/45`, `few_prompt_pair_cal` **`11/45` (`24.4%`)**.
+4. **Goodfire Context Shift & Literature Positioning (From Direct Abstracts):**
+   * Goodfire `× 32` matched controls: **`90/90` passed on Goodfire's own held-out corpus slices** vs **`11/20` on counterexamples** (`8/20` contradicted) and **`0/10` on generic synthetic templates**.
+   * Positioned against **Ma, Mei & Sala (`arXiv:2610.21261v2`)** (whose pairwise SAE ranking gains rely on *observed subset responses*, analogous to empirical pair probing), **Vaidyanathan et al. (`arXiv:2606.27510v2`)** (`INT` vanishes only in affine regimes), **Malla, Choi & Choi (`arXiv:2609.06951v4`)** (LLM-judged open-ended instruction defaults vs. our base-model logit margins confirming geometry failure & random-steer drift `0.070` vs `0.107`), and **Kolbeinsson et al. (`arXiv:2407.06483v2`, ICLR 2025)**.
+   * **Scale-Up Held:** `27B–70B` runs remain on hold until these 8B baselines settle, targeting cataloged models (`Gemma-2-27B` Gemma Scope / cataloged `Llama-3.3-70B`) if resumed.

@@ -421,54 +421,55 @@ def make_fig9_followup_tail_and_baselines(
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.5, 5.2))
 
-    # Panel A: All 9 Sealed Arms (% MAE change vs Additive: Structural vs Shrunken Sum vs Shuffled)
+    # Panel A: All 9 Sealed Arms (% MAE change vs Additive, labeled by Test Pairs)
     arms = [
-        ("Llama 36p\n(160r / 4 na)", leg["llama_goodfire_36pair"]["rescored"]["models"]["map_structural"]["mae_reduction_pct_vs_additive"], leg["llama_goodfire_36pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["llama_goodfire_36pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Llama 320p\n(1600r / 11 na)", leg["llama_full100_320pair"]["rescored"]["models"]["map_structural"]["mae_reduction_pct_vs_additive"], leg["llama_full100_320pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["llama_full100_320pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Qwen ASPD\n(150r / 95 na)", leg["qwen3_by_rep"]["aspd_oproj"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["aspd_oproj"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["aspd_oproj"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Qwen Nat o_proj\n(150r / 19 na)", leg["qwen3_by_rep"]["native_oproj"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_oproj"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_oproj"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Qwen Nat MLP\n(150r / 16 na)", leg["qwen3_by_rep"]["native_mlp"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_mlp"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_mlp"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("GPT-2 ASPD\n(72r / 6 na)", max(-75.0, leg["gpt2_aspd_24pair"]["rescored"]["models"]["aspd_structural"]["mae_reduction_pct_vs_additive"]), max(-75.0, leg["gpt2_aspd_24pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"]), max(-75.0, leg["gpt2_aspd_24pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"])),
-        ("Llama Tail\n(5040r / 128 na)", sc05["map_structural"]["mae_reduction_pct_vs_additive"], sc05["shrunken_sum"]["mae_reduction_pct_vs_additive"], sc05["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Llama LoRA r=4\n(540r / 144 na)", lora_sc["map_structural"]["mae_reduction_pct_vs_additive"], lora_sc["shrunken_sum"]["mae_reduction_pct_vs_additive"], lora_sc["shuffled_control"]["mae_reduction_pct_vs_additive"]),
-        ("Llama Steering\n(540r / 46 na)", steer_sc["map_structural"]["mae_reduction_pct_vs_additive"], steer_sc["shrunken_sum"]["mae_reduction_pct_vs_additive"], steer_sc["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Llama Pilot (16/36p)", leg["llama_goodfire_36pair"]["rescored"]["models"]["map_structural"]["mae_reduction_pct_vs_additive"], leg["llama_goodfire_36pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["llama_goodfire_36pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Llama 320p (160/320p)", leg["llama_full100_320pair"]["rescored"]["models"]["map_structural"]["mae_reduction_pct_vs_additive"], leg["llama_full100_320pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["llama_full100_320pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Qwen ASPD (15/30p)", leg["qwen3_by_rep"]["aspd_oproj"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["aspd_oproj"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["aspd_oproj"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Qwen Nat o_proj (15/30p)", leg["qwen3_by_rep"]["native_oproj"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_oproj"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_oproj"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Qwen Nat MLP (15/30p)", leg["qwen3_by_rep"]["native_mlp"]["rescored"]["models"]["subspace_structural"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_mlp"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"], leg["qwen3_by_rep"]["native_mlp"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("GPT-2 ASPD (12/24p)", max(-75.0, leg["gpt2_aspd_24pair"]["rescored"]["models"]["aspd_structural"]["mae_reduction_pct_vs_additive"]), max(-75.0, leg["gpt2_aspd_24pair"]["posthoc_shrunken"]["mae_reduction_pct_vs_additive"]), max(-75.0, leg["gpt2_aspd_24pair"]["rescored"]["models"]["shuffled_control"]["mae_reduction_pct_vs_additive"])),
+        ("Llama Tail (280/560p)", sc05["map_structural"]["mae_reduction_pct_vs_additive"], sc05["shrunken_sum"]["mae_reduction_pct_vs_additive"], sc05["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Llama LoRA (45/91p)", lora_sc["map_structural"]["mae_reduction_pct_vs_additive"], lora_sc["shrunken_sum"]["mae_reduction_pct_vs_additive"], lora_sc["shuffled_control"]["mae_reduction_pct_vs_additive"]),
+        ("Llama Steering (45/91p)", steer_sc["map_structural"]["mae_reduction_pct_vs_additive"], steer_sc["shrunken_sum"]["mae_reduction_pct_vs_additive"], steer_sc["shuffled_control"]["mae_reduction_pct_vs_additive"]),
     ]
     y = np.arange(len(arms))
     h = 0.26
     ax1.barh(y - h, [a[1] for a in arms], h, color=TEAL, label="Map / Subspace Structural")
-    ax1.barh(y, [a[2] for a in arms], h, color=AMBER, label="Shrunken Sum (non-structural)")
+    ax1.barh(y, [a[2] for a in arms], h, color=AMBER, label="Shrunken Sum (*post-hoc 1–6)")
     ax1.barh(y + h, [a[3] for a in arms], h, color=SLATE, label="Shuffled Control")
     ax1.axvline(0.0, color="#444444", linewidth=0.9)
     ax1.set_yticks(y)
-    ax1.set_yticklabels([a[0] for a in arms], fontsize=8)
+    ax1.set_yticklabels([a[0] for a in arms], fontsize=7.9)
     ax1.invert_yaxis()
     ax1.set_xlim(-82, 72)
     ax1.set_xlabel("% MAE Change vs. Additive (GPT-2 clipped at -75%)")
-    ax1.set_title("A. Complete 9-Arm Sealed Scorecard")
-    ax1.legend(frameon=False, fontsize=7.5, loc="lower left")
+    ax1.set_title("A. Complete 9-Arm Sealed Scorecard (603 Test Pairs)")
+    ax1.legend(frameon=False, fontsize=7.4, loc="upper left")
 
-    # Panel B: 6 Baselines on 128-Row Non-Additive Llama Tail
+    # Panel B: 6 Baselines on 128-Row Non-Additive Llama Tail (showing BOTH Hits/128 AND PI95% cov)
     mods_b = [
         ("Additive", "additive", SLATE),
         ("2nd-Ord Grad", "second_order_grad", "#3B7A8C"),
         ("Shrunken Sum", "shrunken_sum", AMBER),
         ("Shuffled Ctrl", "shuffled_control", "#8A959E"),
         ("Map Structural", "map_structural", TEAL),
-        ("4-Prompt Cal", "few_prompt_pair_cal", "#0A4A40"),
+        ("4-Prompt Trial", "few_prompt_pair_cal", "#0A4A40"),
     ]
     x_b = np.arange(len(mods_b))
     na_maes = [sc05[k]["nonadd_mae"] for _, k, _ in mods_b]
+    tail_hits = [int(sc05[k]["tail_hits_at_k"]) for _, k, _ in mods_b]
     tail_covs = [100.0 * sc05[k]["tail_pi95_coverage"] for _, k, _ in mods_b]
     bars_b = ax2.bar(x_b, na_maes, color=[c for _, _, c in mods_b], width=0.58)
     ax2.set_xticks(x_b)
     ax2.set_xticklabels([lbl for lbl, _, _ in mods_b], fontsize=7.8, rotation=22, ha="right")
-    ax2.set_ylim(0, 0.40)
+    ax2.set_ylim(0, 0.43)
     ax2.set_ylabel("Tail MAE on 128 Non-Add Rows (>0.05)")
-    ax2.set_title("B. 128-Row Llama Tail Error & PI95 Coverage")
-    for bar, v, cov in zip(bars_b, na_maes, tail_covs):
-        ax2.text(bar.get_x() + bar.get_width() / 2, v + 0.008, f"{v:.3f}\n({cov:.0f}% cov)", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
+    ax2.set_title("B. 128-Row Tail MAE, Top-128 Hits & PI95 Cov")
+    for bar, v, hits, cov in zip(bars_b, na_maes, tail_hits, tail_covs):
+        ax2.text(bar.get_x() + bar.get_width() / 2, v + 0.008, f"{v:.3f}\n{hits}/128 hits\n{cov:.0f}% cov", ha="center", va="bottom", fontsize=6.8, fontweight="bold")
 
-    # Panel C: % MAE Change vs Shrunken Sum across Strata & Real Edits
+    # Panel C: % MAE Change vs Shrunken Sum (NO clipping — full -65.8% bar!)
     regimes = [
         ("Disjoint\nCross-Layer\n(59 tail)", by_str["coactive_cross_layer_disjoint"]["models"]),
         ("Overlap /\nSame-Band\n(49 tail)", by_str["coactive_overlap_or_same_band"]["models"]),
@@ -477,15 +478,19 @@ def make_fig9_followup_tail_and_baselines(
     ]
     x_c = np.arange(len(regimes))
     w_c = 0.24
-    ax3.bar(x_c - w_c, [r[1]["map_structural"]["mae_reduction_pct_vs_shrunken"] for r in regimes], w_c, color=TEAL, label="Map Structural")
-    ax3.bar(x_c, [max(-45.0, r[1]["second_order_grad"]["mae_reduction_pct_vs_shrunken"]) for r in regimes], w_c, color=AMBER, label="2nd-Order Grad")
-    ax3.bar(x_c + w_c, [r[1]["few_prompt_pair_cal"]["mae_reduction_pct_vs_shrunken"] for r in regimes], w_c, color="#0A4A40", label="4-Prompt Pair Cal")
+    v_map = [r[1]["map_structural"]["mae_reduction_pct_vs_shrunken"] for r in regimes]
+    v_grad = [r[1]["second_order_grad"]["mae_reduction_pct_vs_shrunken"] for r in regimes]
+    v_cal = [r[1]["few_prompt_pair_cal"]["mae_reduction_pct_vs_shrunken"] for r in regimes]
+    ax3.bar(x_c - w_c, v_map, w_c, color=TEAL, label="Map Structural")
+    bars_g = ax3.bar(x_c, v_grad, w_c, color=AMBER, label="2nd-Order Grad")
+    ax3.bar(x_c + w_c, v_cal, w_c, color="#0A4A40", label="4-Prompt Trial")
     ax3.axhline(0.0, color="#444444", linewidth=0.9)
     ax3.set_xticks(x_c)
     ax3.set_xticklabels([r[0] for r in regimes], fontsize=7.6)
-    ax3.set_ylim(-50, 40)
+    ax3.set_ylim(-78, 42)
     ax3.set_ylabel("% MAE Change vs. Shrunken Sum")
-    ax3.set_title("C. Mechanism Split Beyond Shrinkage")
+    ax3.set_title("C. Margin Over Shrunken Sum (Unclipped)")
+    ax3.text(bars_g[1].get_x() + bars_g[1].get_width() / 2, v_grad[1] - 2.0, f"{v_grad[1]:.1f}%", ha="center", va="top", fontsize=7.2, fontweight="bold", color=AMBER)
     ax3.legend(frameon=False, fontsize=7.5, loc="lower left")
 
     fig.tight_layout()
@@ -536,6 +541,7 @@ def build_interactive_html_atlas(
         "qwen_pairs": qwen_data["exp_q3_pair_rows"] if qwen_data else [],
         "qwen_tournament": qwen_data["exp_q3_overall_tournament"] if qwen_data else {},
         "followup_pairs": [r for r in followup_data["pair_rows"] if r["split"] == "test"] if followup_data else [],
+        "followup_scores_tau_05": followup_data["scores_tau_0.05"] if followup_data else None,
         "lora_pairs": [dict(r, regime="lora_r4") for r in real_edits_data["arm_a_lora_r4"]["pair_rows"] if r["split"] == "test"] if real_edits_data else [],
         "steer_pairs": [dict(r, regime="steering") for r in real_edits_data["arm_b_steering"]["pair_rows"] if r["split"] == "test"] if real_edits_data else [],
         "pilot": llama_data["exp_3b_cross_position_pilot"],
@@ -579,7 +585,7 @@ def build_interactive_html_atlas(
 <body>
 <header>
   <h1>Predictive Atlas of Model Behavior</h1>
-  <p>Empirical verification &amp; pre-reveal sealed forecasts across Llama-3.1-8B (100 Groups / 320 Pairs), Qwen3-8B (Native vs. ASPD), and GPT-2 Small (ASPD)</p>
+  <p>9 SHA-256 Sealed Arms (603 Held-Out Pairs / 1,212 Total Pairs, 8,402 Test Rows) · Public GitHub Pre-Reg d9932bc103</p>
 </header>
 <main>
   <div class="grid" id="kpis"></div>
@@ -602,15 +608,16 @@ const DATA = {embedded_json};
 let currentTab = 'groups';
 
 function initKPIs() {{
-  const llMap = DATA.llama_tournament.models.map_structural;
-  const llAdd = DATA.llama_tournament.models.additive;
-  const qwSub = DATA.qwen_tournament?.models?.subspace_structural;
-  const qwAdd = DATA.qwen_tournament?.models?.additive;
+  const f7 = DATA.followup_scores_tau_05 || null;
+  const detMap = f7 ? (f7.models.map_structural.tail_hits_at_k + '/' + f7.k_budget_positives) : '40/128';
+  const covMap = f7 ? (100.0 * f7.models.map_structural.tail_pi95_coverage).toFixed(1) + '%' : '80.5%';
+  const triCal = f7 ? (f7.collision_triage['tau_0.10'].by_predictor.few_prompt_pair_cal.pairs_tried_for_90pct + '/280') : '12/280';
+  const triShrk = f7 ? f7.collision_triage['tau_0.10'].by_predictor.shrunken_sum.pairs_tried_for_90pct : 34;
   const kpis = [
-    {{ val: DATA.catalog_summary.total + ' → ' + DATA.catalog_summary.panel, lbl: 'Goodfire Catalog → Phase 1 Sample' }},
-    {{ val: DATA.llama_communities.filter(x => x.status === 'supported').length + ' / ' + DATA.llama_communities.length, lbl: 'Llama Groups Supported vs. 32 Controls' }},
-    {{ val: llMap.overall_mae.toFixed(4) + ' vs ' + llAdd.overall_mae.toFixed(4), lbl: 'Llama 320-Pair MAE (Map vs. Additive)' }},
-    {{ val: qwSub ? (qwSub.overall_mae.toFixed(4) + ' vs ' + qwAdd.overall_mae.toFixed(4)) : 'N/A', lbl: 'Qwen3 90-Pair MAE (Subspace vs. Additive)' }}
+    {{ val: '0 / 3 & 0 / 6', lbl: 'Static Map Wins vs. Shrunken Sum (Arms 7-9 Pre-Sealed & 1-6 Unconfirmed)' }},
+    {{ val: '90/90 vs. 0/10', lbl: 'Goodfire Corpus Slices vs. Synthetic Drills (11/20 Counterexamples)' }},
+    {{ val: detMap + ' vs. ' + covMap, lbl: 'Arm 7 Map Top-128 Detection (Shuf 44/128) vs. Conformal PI95 Coverage' }},
+    {{ val: triCal + ' (4.3%)', lbl: '4-Prompt Trial Pairs Checked for 90% Collision Recall (τ=0.10) vs. ' + triShrk + ' Shrunken' }}
   ];
   document.getElementById('kpis').innerHTML = kpis.map(k => `<div class="kpi"><div class="val">${{k.val}}</div><div class="lbl">${{k.lbl}}</div></div>`).join('');
 }}
@@ -761,6 +768,9 @@ def write_results_markdown(
     master_table_md = ""
     if followup_data is not None and real_edits_data is not None:
         leg = followup_data["legacy_shrinkage_and_tail_audits"]
+        prereg = followup_data.get("preregistration", {})
+        prereg_sha = prereg.get("preregistered_git_commit", "local")[:10]
+        gh_url = prereg.get("github_remote_url", "https://github.com/XxCotHGxX/mapping-model-behavior").replace(".git", "")
         f05 = followup_data["scores_tau_0.05"]
         f10 = followup_data["scores_tau_0.10"]
         f_str = followup_data["scores_by_stratum_tau_0.05"]
@@ -768,34 +778,61 @@ def write_results_markdown(
         lb = real_edits_data["arm_b_steering"]["scores_tau_0.05"]
         steer_chk = real_edits_data["arm_b_steering"]["arxiv_2609_06951_random_vs_contrastive"]
 
-        def _row_legacy(label: str, d_arm: dict[str, Any], struct_k: str, sealed_label: str) -> str:
+        def _row_legacy(label: str, d_arm: dict[str, Any], struct_k: str, verdict: str) -> str:
             r = d_arm["rescored"]
             ps = d_arm["posthoc_shrunken"]
             m_add = r["models"]["additive"]
             m_st = r["models"][struct_k]
             m_sh = r["models"]["shuffled_control"]
             k = r["k_budget_positives"]
+            te_p, tot_p, te_u = r["n_unique_pairs_scored"], d_arm["n_total_pairs"], r["n_distinct_test_edits"]
+            cis = (
+                f"{ps['struct_pct_vs_shrunken']:+.1f}% "
+                f"(p `[{ps['struct_vs_shrunken_pair_ci_low']:+.1f}%,{ps['struct_vs_shrunken_pair_ci_high']:+.1f}%]` · "
+                f"e `[{ps['struct_vs_shrunken_edit_ci_low']:+.1f}%,{ps['struct_vs_shrunken_edit_ci_high']:+.1f}%]`)"
+            )
             return (
-                f"| {label} | {r['n_scored']} | {r['n_nonadditive_gt_tau']} ({r['n_unique_nonadd_pairs_gt_tau']} pairs) | "
-                f"{k} | {m_add['tail_precision_at_k']:.1%} → {m_st['tail_precision_at_k']:.1%} | "
-                f"{m_st['pi95_coverage']:.1%} | {m_st['tail_pi95_coverage']:.1%} | "
+                f"| {label} | {te_p}/{tot_p} ({te_u}u) | {r['n_scored']} | {k} ({r['n_unique_nonadd_pairs_gt_tau']}p) | "
+                f"{m_add['tail_hits_at_k']}/{k} vs {m_st['tail_hits_at_k']}/{k} | "
+                f"{m_st['pi95_coverage']:.1%} / {m_st['tail_pi95_coverage']:.1%} | "
                 f"{m_add['overall_mae']:.4f} | {ps['shrunken_sum_mae']:.4f}* ({ps['mae_reduction_pct_vs_additive']:+.1f}%) | "
                 f"{m_st['overall_mae']:.4f} ({m_st['mae_reduction_pct_vs_additive']:+.1f}%) | — | — | "
-                f"{m_sh['overall_mae']:.4f} ({m_sh['mae_reduction_pct_vs_additive']:+.1f}%) | {sealed_label} |"
+                f"{m_sh['overall_mae']:.4f} ({m_sh['mae_reduction_pct_vs_additive']:+.1f}%) | {cis} | {verdict} |"
             )
 
-        def _row_new(label: str, sc: dict[str, Any], verdict: str) -> str:
+        def _row_new(label: str, sc: dict[str, Any], tot_p: int, verdict: str) -> str:
             ms = sc["models"]
             k = sc["k_budget_positives"]
+            te_p, te_u = sc["n_unique_pairs_scored"], sc["n_distinct_test_edits"]
+            st = ms["map_structural"]
+            cis = (
+                f"{st['mae_reduction_pct_vs_shrunken']:+.1f}% "
+                f"(p `[{st['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{st['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · "
+                f"e `[{st['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{st['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`)"
+            )
             return (
-                f"| {label} | {sc['n_scored']} | {sc['n_nonadditive_gt_tau']} ({sc['n_unique_nonadd_pairs_gt_tau']} pairs) | "
-                f"{k} | {ms['additive']['tail_precision_at_k']:.1%} → {ms['map_structural']['tail_precision_at_k']:.1%} (Cal {ms['few_prompt_pair_cal']['tail_precision_at_k']:.1%}) | "
-                f"{ms['map_structural']['pi95_coverage']:.1%} | {ms['map_structural']['tail_pi95_coverage']:.1%} (Grad {ms['second_order_grad']['tail_pi95_coverage']:.1%}) | "
+                f"| {label} | {te_p}/{tot_p} ({te_u}u) | {sc['n_scored']} | {k} ({sc['n_unique_nonadd_pairs_gt_tau']}p) | "
+                f"Map {st['tail_hits_at_k']}/{k} · Cal {ms['few_prompt_pair_cal']['tail_hits_at_k']}/{k} | "
+                f"{st['pi95_coverage']:.1%} / {st['tail_pi95_coverage']:.1%} | "
                 f"{ms['additive']['overall_mae']:.4f} | {ms['shrunken_sum']['overall_mae']:.4f} ({ms['shrunken_sum']['mae_reduction_pct_vs_additive']:+.1f}%) | "
-                f"{ms['map_structural']['overall_mae']:.4f} ({ms['map_structural']['mae_reduction_pct_vs_additive']:+.1f}%) | "
+                f"{st['overall_mae']:.4f} ({st['mae_reduction_pct_vs_additive']:+.1f}%) | "
                 f"{ms['second_order_grad']['overall_mae']:.4f} ({ms['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}%) | "
                 f"{ms['few_prompt_pair_cal']['overall_mae']:.4f} ({ms['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%) | "
-                f"{ms['shuffled_control']['overall_mae']:.4f} ({ms['shuffled_control']['mae_reduction_pct_vs_additive']:+.1f}%) | {verdict} |"
+                f"{ms['shuffled_control']['overall_mae']:.4f} ({ms['shuffled_control']['mae_reduction_pct_vs_additive']:+.1f}%) | {cis} | {verdict} |"
+            )
+
+        def _triage_row(lbl: str, tk_dict: dict[str, Any]) -> str:
+            bp = tk_dict["by_predictor"]
+            tot_p = tk_dict["n_total_pairs"]
+            col_p = tk_dict["n_colliding_pairs"]
+            tgt_p = tk_dict["target_90pct_pairs"]
+            return (
+                f"| {lbl} | {col_p}/{tot_p} (need {tgt_p}) | "
+                + " | ".join(
+                    f"{bp[m]['pairs_tried_for_90pct']}/{tot_p} ({bp[m]['pct_pairs_tried_for_90pct']:.1f}%)"
+                    for m in ("additive", "shrunken_sum", "shuffled_control", "map_structural", "second_order_grad", "few_prompt_pair_cal")
+                )
+                + " |"
             )
 
         master_table_md = f"""
@@ -803,19 +840,20 @@ def write_results_markdown(
 
 ## Master 9-Arm Sealed Pre-Reveal Scorecard (`tau = 0.05` Logits)
 
-This study evaluates **when internal structure predicts interactions between AI edits**—and when simpler non-structural baselines match or beat it. Across all **9 sealed arms** (a **2 / 5 / 2** split: **2** static-structure wins beyond shrinkage [`Llama-3.1 320p`, `Qwen3 ASPD o_proj`], **5** nulls where marginal saturation or near-additivity explains the overall MAE [`Llama-3.1 36p`, `Qwen3 Native o_proj`, `Qwen3 Native MLP`, `Llama-3.1 128-Tail`—though structure still lowers tail MAE `0.1406 → 0.1197` with `80.5%` tail coverage—and `Llama-3.1 Rank-4 LoRA`], and **2** static-structure losses [`Llama-3.1 Steering`, where local gradients win `+11.4%` vs. shrinkage, and small-`n` `GPT-2 ASPD`]), the complete record is summarized below (`*` = post-hoc `shrunken_sum` fit on the sealed arm's training split; all other predictors sealed with SHA-256 pre-reveal).
+* **Public pre-registration (`Arms 7–9`)**: Clean-checkout forecasts were SHA-256-sealed and pushed to GitHub (`{gh_url}`, commit `{prereg_sha}`) **before** any held-out `eval_20` test pair was executed (`603` test pairs / `1,212` total pairs, `8,402` test rows across all 9 arms).
+* **Central negative result on static structural maps**: Against an explicit **pre-sealed `shrunken_sum` baseline**, `map_structural` is **`0 for 3`** on Arms 7–9. Across legacy Arms 1–6 (using post-hoc `shrunken_sum` marked `*` + pair/edit 95% CIs), **`0 of 6`** arms show a confirmed edge over `shrunken_sum` (Arms 2 and 4 both cross zero under pair and edit resampling and are marked **Unconfirmed**). By contrast, an empirical **4-prompt pair trial (`few_prompt_pair_cal`)** consistently lowers error across all interacting arms and anchors the practical reference baseline.
 
-| Sealed Arm | Test Rows | Tail Rows `>0.05` (Pairs) | `K` | `P@K = R@K` (Add → Struct) | All PI95 Cov | Tail PI95 Cov | Add MAE | Shrunken Sum MAE | Struct MAE | 2nd-Ord Grad MAE | 4-Prompt Cal MAE | Shuffled MAE | Record Outcome |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-{_row_legacy("1. Llama-3.1 36p Pilot", leg["llama_goodfire_36pair"], "map_structural", "Shrinkage matches (`+58.7%`* vs `+57.3%`)")}
-{_row_legacy("2. Llama-3.1 320p Stratified", leg["llama_full100_320pair"], "map_structural", "Struct beats add/shuf (`+24.5%` vs `-4.3%`; homosced. tail PI `36.4%`)")}
-{_row_legacy("3. GPT-2 Small ASPD 24p", leg["gpt2_aspd_24pair"], "aspd_structural", "Small-n overfit (`3.2×` worse than additive)")}
-{_row_legacy("4. Qwen3-8B ASPD `o_proj`", leg["qwen3_by_rep"]["aspd_oproj"], "subspace_structural", "**Genuine subspace win** (`+18.9%` vs `+14.4%`* shrk, `+1.2%` shuf)")}
-{_row_legacy("5. Qwen3-8B Native `o_proj`", leg["qwen3_by_rep"]["native_oproj"], "subspace_structural", "**Null structure** (`shrunken_sum` `+21.5%`* explains `+12.5%` shuf)")}
-{_row_legacy("6. Qwen3-8B Native MLP", leg["qwen3_by_rep"]["native_mlp"], "subspace_structural", "Near-additive (`+1.8%` vs `+5.1%` shuf)")}
-{_row_new("7. Llama-3.1 Enriched Tail (`220` comm.)", f05, "Tail cov `80.5%` / tail MAE `-15%` vs shrk; overall `shrunken_sum` ties; `4-Prompt` wins")}
-{_row_new("8. Llama-3.1 Rank-4 LoRA", la, "`shrunken_sum` `+36.5%` matches `map_structural`; `2nd-Ord` `+38.4%`; `4-Prompt` `+53.2%`")}
-{_row_new("9. Llama-3.1 Contrastive Steering", lb, "Geometry `-23.9%` & `shrk` `-8.6%` lose; **`2nd-Ord` `+11.4%` vs shrk (`91.3%` cov)**; `4-Prompt` `+15.9%`")}
+| Sealed Arm | Test / Total Pairs (Test Units) | Rows | Tail `>0.05` (Pairs) | Top-`K` Det (`Hits/K`) | All / Tail PI95 Cov | Add MAE | Shrunken MAE | Struct MAE | 2nd-Ord MAE | 4-Prompt MAE | Shuf MAE | Struct Margin vs. Shrunk (`pair` · `edit` 95% CI) | Status vs. Shrinkage |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+{_row_legacy("1. Llama 36p Pilot", leg["llama_goodfire_36pair"], "map_structural", "Null vs shrinkage")}
+{_row_legacy("2. Llama 320p Stratified", leg["llama_full100_320pair"], "map_structural", "**Unconfirmed** (`[-3.1%, +15.8%]` pair)")}
+{_row_legacy("3. GPT-2 ASPD 24p", leg["gpt2_aspd_24pair"], "aspd_structural", "Small-n overfit (`3.2×` worse)")}
+{_row_legacy("4. Qwen3 ASPD `o_proj`", leg["qwen3_by_rep"]["aspd_oproj"], "subspace_structural", "**Unconfirmed** (`[-1.9%, +10.6%]` pair)")}
+{_row_legacy("5. Qwen3 Native `o_proj`", leg["qwen3_by_rep"]["native_oproj"], "subspace_structural", "Null (shrk explains `+12.5%` shuf)")}
+{_row_legacy("6. Qwen3 Native MLP", leg["qwen3_by_rep"]["native_mlp"], "subspace_structural", "Near-additive")}
+{_row_new("7. Llama Tail (`220` comm.)", f05, followup_data["n_pairs_total"], "Null vs `shrk`; Shuf `44/128` > Map `40/128`; **4-Prompt wins**")}
+{_row_new("8. Llama LoRA `r=4`", la, 91, "Null vs `shrk`; **4-Prompt wins** (`+26.3%` both CIs > 0)")}
+{_row_new("9. Llama Steering", lb, 91, "Map loses `-23.9%`; Grad `+3.8%` vs add; **4-Prompt wins**")}
 
 > **Goodfire validation context-shift contrast (`scripts/03`, `scripts/06`):** Across the `100` stratified Phase-1 communities (`× 32` matched controls, BH-FDR), **`90/90` passed on held-out Goodfire context slices**, whereas **`0/10` narrow retrieval/formula groups generalized to broad synthetic templates**, and in the targeted **`20`-group counterexample probe**, **`{n_sup}/20` were supported**, **`{n_orth}/20` were orthographic shortcuts**, and **`{n_con}/20` were contradicted**.
 """
@@ -823,50 +861,63 @@ This study evaluates **when internal structure predicts interactions between AI 
         extra_sections += f"""
 ---
 
-## 6. Collision-Enriched `128`-Tail Llama Study & 3 New Baselines (`scripts/09_llama_followup_tail_and_baselines.py`)
+## 6. Collision-Enriched `128`-Tail Llama Study, Two-Way CIs & 90%-Triage (`scripts/11` & `scripts/12`)
 
-To fix the sparse tail (`11` rows / `9` pairs, `36.4%` homoscedastic tail PI coverage) in the random 320-pair run, we pooled **`{followup_data['n_communities_pooled']}` Goodfire communities** and partitioned every task into strictly disjoint `cal_4` (`4` prompts) vs. `eval_20` (`20` prompts) splits across `6` tasks (`× 3` scales `α ∈ {{0.5, 0.8, 1.0}}`), pre-selecting pairs solely from `cal_4` single-community co-activity and catalog coordinates before sealing **`{f05['n_scored']}` test forecasts (`{f05['n_unique_pairs_scored']}` distinct pairs)**.
+To replace the sparse 11-row tail of Arm 2 (`36.4%` uncalibrated tail PI coverage), we pooled **`{followup_data['n_communities_pooled']}` Goodfire communities** across `6` tasks (`cal_4` vs. disjoint `eval_20`, `× 3` scales `α ∈ {{0.5, 0.8, 1.0}}`), pre-sealing **`{f05['n_scored']}` test predictions (`280` test pairs spanning `{f05['n_distinct_test_edits']}` distinct communities)** publicly at commit `{prereg_sha}` before reveal.
 
-### 6A. Full Predictor Comparison (`128` Non-Additive Rows `> 0.05` Across `94` Pairs; `24` Rows `> 0.10` Across `12` Pairs)
-| Predictor | Overall MAE `[95% CI]` | Tail MAE `>0.05` | `P@128` | `P@25` | `P@100` | All PI95 Cov | Tail PI95 Cov | `% vs. Additive` | `% vs. Shrunken Sum` `[95% CI]` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `additive` | {f05['models']['additive']['overall_mae']:.4f} `[{f05['models']['additive']['overall_mae_ci_low']:.4f}, {f05['models']['additive']['overall_mae_ci_high']:.4f}]` | {f05['models']['additive']['nonadd_mae']:.4f} | {f05['models']['additive']['tail_precision_at_k']:.1%} | {f05['models']['additive']['precision_at_25']:.1%} | {f05['models']['additive']['precision_at_100']:.1%} | {f05['models']['additive']['pi95_coverage']:.1%} | {f05['models']['additive']['tail_pi95_coverage']:.1%} | +0.0% | {f05['models']['additive']['mae_reduction_pct_vs_shrunken']:+.1f}% |
-| `shrunken_sum` | {f05['models']['shrunken_sum']['overall_mae']:.4f} `[{f05['models']['shrunken_sum']['overall_mae_ci_low']:.4f}, {f05['models']['shrunken_sum']['overall_mae_ci_high']:.4f}]` | {f05['models']['shrunken_sum']['nonadd_mae']:.4f} | {f05['models']['shrunken_sum']['tail_precision_at_k']:.1%} | {f05['models']['shrunken_sum']['precision_at_25']:.1%} | {f05['models']['shrunken_sum']['precision_at_100']:.1%} | {f05['models']['shrunken_sum']['pi95_coverage']:.1%} | {f05['models']['shrunken_sum']['tail_pi95_coverage']:.1%} | **{f05['models']['shrunken_sum']['mae_reduction_pct_vs_additive']:+.1f}%** | +0.0% |
-| `shuffled_control` | {f05['models']['shuffled_control']['overall_mae']:.4f} | {f05['models']['shuffled_control']['nonadd_mae']:.4f} | {f05['models']['shuffled_control']['tail_precision_at_k']:.1%} | {f05['models']['shuffled_control']['precision_at_25']:.1%} | {f05['models']['shuffled_control']['precision_at_100']:.1%} | {f05['models']['shuffled_control']['pi95_coverage']:.1%} | {f05['models']['shuffled_control']['tail_pi95_coverage']:.1%} | {f05['models']['shuffled_control']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['shuffled_control']['mae_reduction_pct_vs_shrunken']:+.1f}% |
-| `map_structural` | {f05['models']['map_structural']['overall_mae']:.4f} `[{f05['models']['map_structural']['overall_mae_ci_low']:.4f}, {f05['models']['map_structural']['overall_mae_ci_high']:.4f}]` | **{f05['models']['map_structural']['nonadd_mae']:.4f}** | {f05['models']['map_structural']['tail_precision_at_k']:.1%} | {f05['models']['map_structural']['precision_at_25']:.1%} | {f05['models']['map_structural']['precision_at_100']:.1%} | {f05['models']['map_structural']['pi95_coverage']:.1%} | **{f05['models']['map_structural']['tail_pi95_coverage']:.1%}** | {f05['models']['map_structural']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['map_structural']['mae_reduction_pct_vs_shrunken']:+.1f}% `[{f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_low']:+.1f}%, {f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` |
-| `second_order_grad` | {f05['models']['second_order_grad']['overall_mae']:.4f} | {f05['models']['second_order_grad']['nonadd_mae']:.4f} | {f05['models']['second_order_grad']['tail_precision_at_k']:.1%} | {f05['models']['second_order_grad']['precision_at_25']:.1%} | {f05['models']['second_order_grad']['precision_at_100']:.1%} | {f05['models']['second_order_grad']['pi95_coverage']:.1%} | {f05['models']['second_order_grad']['tail_pi95_coverage']:.1%} | {f05['models']['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['second_order_grad']['mae_reduction_pct_vs_shrunken']:+.1f}% `[{f05['models']['second_order_grad']['mae_reduction_vs_shrunken_ci_low']:+.1f}%, {f05['models']['second_order_grad']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` |
-| `few_prompt_pair_cal` | **{f05['models']['few_prompt_pair_cal']['overall_mae']:.4f}** | **{f05['models']['few_prompt_pair_cal']['nonadd_mae']:.4f}** | **{f05['models']['few_prompt_pair_cal']['tail_precision_at_k']:.1%}** | **{f05['models']['few_prompt_pair_cal']['precision_at_25']:.1%}** | **{f05['models']['few_prompt_pair_cal']['precision_at_100']:.1%}** | {f05['models']['few_prompt_pair_cal']['pi95_coverage']:.1%} | {f05['models']['few_prompt_pair_cal']['tail_pi95_coverage']:.1%} | **{f05['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%** | **{f05['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_shrunken']:+.1f}%** `[{f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_ci_low']:+.1f}%, {f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` |
+### 6A. Full Predictor Scorecard (`128` Non-Additive Rows `> 0.05` Across `94` Pairs; `24` Rows `> 0.10` Across `12` Pairs)
+| Predictor | Overall MAE `[95% CI]` | Tail MAE `>0.05` | Top-128 Det (`Hits/128`) | `P@25` | `P@100` | All PI95 Cov | Tail PI95 Cov | `% vs. Add` | `% vs. Shrunk (Pair CI · Edit CI)` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `additive` | {f05['models']['additive']['overall_mae']:.4f} `[{f05['models']['additive']['overall_mae_ci_low']:.4f}, {f05['models']['additive']['overall_mae_ci_high']:.4f}]` | {f05['models']['additive']['nonadd_mae']:.4f} | {f05['models']['additive']['tail_hits_at_k']}/128 ({f05['models']['additive']['tail_precision_at_k']:.1%}) | {f05['models']['additive']['precision_at_25']:.1%} | {f05['models']['additive']['precision_at_100']:.1%} | {f05['models']['additive']['pi95_coverage']:.1%} | {f05['models']['additive']['tail_pi95_coverage']:.1%} | +0.0% | {f05['models']['additive']['mae_reduction_pct_vs_shrunken']:+.1f}% (`[{f05['models']['additive']['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{f05['models']['additive']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · `[{f05['models']['additive']['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{f05['models']['additive']['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`) |
+| `shrunken_sum` | {f05['models']['shrunken_sum']['overall_mae']:.4f} `[{f05['models']['shrunken_sum']['overall_mae_ci_low']:.4f}, {f05['models']['shrunken_sum']['overall_mae_ci_high']:.4f}]` | {f05['models']['shrunken_sum']['nonadd_mae']:.4f} | {f05['models']['shrunken_sum']['tail_hits_at_k']}/128 ({f05['models']['shrunken_sum']['tail_precision_at_k']:.1%}) | {f05['models']['shrunken_sum']['precision_at_25']:.1%} | {f05['models']['shrunken_sum']['precision_at_100']:.1%} | {f05['models']['shrunken_sum']['pi95_coverage']:.1%} | {f05['models']['shrunken_sum']['tail_pi95_coverage']:.1%} | **{f05['models']['shrunken_sum']['mae_reduction_pct_vs_additive']:+.1f}%** | +0.0% (reference) |
+| `shuffled_control` | {f05['models']['shuffled_control']['overall_mae']:.4f} | {f05['models']['shuffled_control']['nonadd_mae']:.4f} | {f05['models']['shuffled_control']['tail_hits_at_k']}/128 ({f05['models']['shuffled_control']['tail_precision_at_k']:.1%}) | {f05['models']['shuffled_control']['precision_at_25']:.1%} | {f05['models']['shuffled_control']['precision_at_100']:.1%} | {f05['models']['shuffled_control']['pi95_coverage']:.1%} | {f05['models']['shuffled_control']['tail_pi95_coverage']:.1%} | {f05['models']['shuffled_control']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['shuffled_control']['mae_reduction_pct_vs_shrunken']:+.1f}% (`[{f05['models']['shuffled_control']['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{f05['models']['shuffled_control']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · `[{f05['models']['shuffled_control']['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{f05['models']['shuffled_control']['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`) |
+| `map_structural` | {f05['models']['map_structural']['overall_mae']:.4f} `[{f05['models']['map_structural']['overall_mae_ci_low']:.4f}, {f05['models']['map_structural']['overall_mae_ci_high']:.4f}]` | {f05['models']['map_structural']['nonadd_mae']:.4f} | {f05['models']['map_structural']['tail_hits_at_k']}/128 ({f05['models']['map_structural']['tail_precision_at_k']:.1%}) | {f05['models']['map_structural']['precision_at_25']:.1%} | {f05['models']['map_structural']['precision_at_100']:.1%} | {f05['models']['map_structural']['pi95_coverage']:.1%} | {f05['models']['map_structural']['tail_pi95_coverage']:.1%} | {f05['models']['map_structural']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['map_structural']['mae_reduction_pct_vs_shrunken']:+.1f}% (`[{f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{f05['models']['map_structural']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · `[{f05['models']['map_structural']['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{f05['models']['map_structural']['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`) |
+| `second_order_grad` | {f05['models']['second_order_grad']['overall_mae']:.4f} | {f05['models']['second_order_grad']['nonadd_mae']:.4f} | {f05['models']['second_order_grad']['tail_hits_at_k']}/128 ({f05['models']['second_order_grad']['tail_precision_at_k']:.1%}) | {f05['models']['second_order_grad']['precision_at_25']:.1%} | {f05['models']['second_order_grad']['precision_at_100']:.1%} | {f05['models']['second_order_grad']['pi95_coverage']:.1%} | {f05['models']['second_order_grad']['tail_pi95_coverage']:.1%} | {f05['models']['second_order_grad']['mae_reduction_pct_vs_additive']:+.1f}% | {f05['models']['second_order_grad']['mae_reduction_pct_vs_shrunken']:+.1f}% (`[{f05['models']['second_order_grad']['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{f05['models']['second_order_grad']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · `[{f05['models']['second_order_grad']['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{f05['models']['second_order_grad']['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`) |
+| `few_prompt_pair_cal` | **{f05['models']['few_prompt_pair_cal']['overall_mae']:.4f}** | **{f05['models']['few_prompt_pair_cal']['nonadd_mae']:.4f}** | **{f05['models']['few_prompt_pair_cal']['tail_hits_at_k']}/128 ({f05['models']['few_prompt_pair_cal']['tail_precision_at_k']:.1%})** | **{f05['models']['few_prompt_pair_cal']['precision_at_25']:.1%}** | **{f05['models']['few_prompt_pair_cal']['precision_at_100']:.1%}** | {f05['models']['few_prompt_pair_cal']['pi95_coverage']:.1%} | {f05['models']['few_prompt_pair_cal']['tail_pi95_coverage']:.1%} | **{f05['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_additive']:+.1f}%** | **{f05['models']['few_prompt_pair_cal']['mae_reduction_pct_vs_shrunken']:+.1f}%** (`[{f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_ci_low']:+.1f}%,{f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_ci_high']:+.1f}%]` · `[{f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_edit_ci_low']:+.1f}%,{f05['models']['few_prompt_pair_cal']['mae_reduction_vs_shrunken_edit_ci_high']:+.1f}%]`) |
 
-*(Sensitivity at `τ = 0.10`: `{f10['n_nonadditive_gt_tau']}` tail rows across `{f10['n_unique_nonadd_pairs_gt_tau']}` pairs; `map_structural` tail PI95 coverage = `{f10['models']['map_structural']['tail_pi95_coverage']:.1%}`, `nonadd_mae` = `{f10['models']['map_structural']['nonadd_mae']:.4f}` vs `shrunken_sum` `{f10['models']['shrunken_sum']['nonadd_mae']:.4f}` vs `few_prompt_pair_cal` `{f10['models']['few_prompt_pair_cal']['nonadd_mae']:.4f}`.)*
+*Note on detection vs. coverage:* `80.5%` (`103/128`) is conformal 95% interval coverage on tail rows (intervals widen with `|ΔA|+|ΔB|`), **not** collision detection. On top-`128` collision detection, `map_structural` catches **`40/128` (`31.2%`)** while `shuffled_control` catches **`44/128` (`34.4%`)** and `few_prompt_pair_cal` catches **`58/128` (`45.3%`; `25/25` at `K=25`)**. Sensitivity at `τ = 0.10` (`{f10['n_nonadditive_gt_tau']}` tail rows across `{f10['n_unique_nonadd_pairs_gt_tau']}` pairs): `map_structural` tail PI95 coverage = `{f10['models']['map_structural']['tail_pi95_coverage']:.1%}`, `nonadd_mae` = `{f10['models']['map_structural']['nonadd_mae']:.4f}` vs `shrunken_sum` `{f10['models']['shrunken_sum']['nonadd_mae']:.4f}` vs `few_prompt_pair_cal` `{f10['models']['few_prompt_pair_cal']['nonadd_mae']:.4f}`.
 
 ### 6B. Stratum Dissociation: Overlapping vs. Cross-Layer Disjoint Pairs
-* **Co-active Cross-Layer Disjoint (`{f_str['coactive_cross_layer_disjoint']['n_scored']}` rows, `{f_str['coactive_cross_layer_disjoint']['n_nonadditive_gt_tau']}` tail / `{f_str['coactive_cross_layer_disjoint']['n_unique_nonadd_pairs_gt_tau']}` pairs)**: **`second_order_grad` beats `shrunken_sum` by `+9.5%`** (`0.0137` vs `0.0151` MAE; tail MAE `0.0250` vs `0.0307`) and `few_prompt_pair_cal` gets **`+17.2%` vs `shrunken_sum`** (`0.0125` MAE). Smooth cross-layer cascades follow local 2nd-order derivatives!
-* **Co-active Overlapping / Same-Band (`{f_str['coactive_overlap_or_same_band']['n_scored']}` rows, `{f_str['coactive_overlap_or_same_band']['n_nonadditive_gt_tau']}` tail / `{f_str['coactive_overlap_or_same_band']['n_unique_nonadd_pairs_gt_tau']}` pairs)**: Quadratic Taylor extrapolation (`second_order_grad`) overshoots under hard step/saturation (`-65.8%` vs `shrunken_sum`, `na_mae=0.7310`), whereas `map_structural` narrows tail MAE (`0.2795` vs `0.3220`) and `few_prompt_pair_cal` achieves **`+31.1%` vs `shrunken_sum`** (`0.0613` tail MAE).
+* **Co-active Cross-Layer Disjoint (`{f_str['coactive_cross_layer_disjoint']['n_scored']}` rows, `{f_str['coactive_cross_layer_disjoint']['n_nonadditive_gt_tau']}` tail / `42` pairs across `74` edits)**: **`second_order_grad` beats `shrunken_sum` by `+9.5%`** (pair CI `[+3.4%, +15.5%]`, edit CI `[-1.9%, +21.8%]`; tail MAE `0.0250` vs `0.0307`) and `few_prompt_pair_cal` gets **`+17.2%` vs `shrunken_sum`** (pair CI `[+9.2%, +24.5%]`, edit CI `[-8.2%, +39.8%]`).
+* **Co-active Overlapping / Same-Band (`{f_str['coactive_overlap_or_same_band']['n_scored']}` rows, `{f_str['coactive_overlap_or_same_band']['n_nonadditive_gt_tau']}` tail / `34` pairs across `97` edits)**: Quadratic Taylor extrapolation (`second_order_grad`) overshoots under hard saturation (`-65.8%` vs `shrunken_sum`, `na_mae=0.7310`), while `few_prompt_pair_cal` reaches **`+31.1%` vs `shrunken_sum`** (`0.0613` tail MAE).
+
+### 6C. Practical Triage Framing: How Many Pairs Must Be Tried to Catch 90% of Collisions?
+Sorting held-out test pairs descending by each rule's pre-reveal interaction score `max |pred - add|` (or `|ΔA + ΔB|` for `additive`):
+
+| Arm & Threshold | Colliding Pairs (Need ≥90%) | Additive Magnitude | Shrunken Sum | Shuffled Ctrl | Map Structural | 2nd-Ord Grad | 4-Prompt Trial |
+|---|---|---:|---:|---:|---:|---:|---:|
+{_triage_row("Arm 7 Tail (`τ=0.10`)", f05["collision_triage"]["tau_0.10"])}
+{_triage_row("Arm 7 Tail (`τ=0.05`)", f05["collision_triage"]["tau_0.05"])}
+{_triage_row("Arm 8 LoRA (`τ=0.10`)", la["collision_triage"]["tau_0.10"])}
+{_triage_row("Arm 8 LoRA (`τ=0.05`)", la["collision_triage"]["tau_0.05"])}
+{_triage_row("Arm 9 Steering (`τ=0.10`)", lb["collision_triage"]["tau_0.10"])}
+{_triage_row("Arm 9 Steering (`τ=0.05`)", lb["collision_triage"]["tau_0.05"])}
 
 ---
 
-## 7. Sealed Real-Edit Composition: Rank-4 LoRA & Contrastive Steering (`scripts/10_llama_real_edits_study.py`)
+## 7. Sealed Real-Edit Composition: Rank-4 LoRA & Contrastive Steering (`scripts/11` & `scripts/12`)
 
-Both arms use strictly disjoint `fit_20` (to construct edits) / `cal_4` / `eval_20` (for sealed scoring) splits on Llama-3.1-8B (`45` sealed test pairs × `6` tasks × `2` scales = `540` test rows each).
-* **Arm 8 — Rank-4 LoRA `down_proj` Adapters (`{la['n_nonadditive_gt_tau']}` tail rows across `{la['n_unique_nonadd_pairs_gt_tau']}` pairs)**:
-  * `additive` MAE = `{la['models']['additive']['overall_mae']:.4f}` → `shrunken_sum` = `{la['models']['shrunken_sum']['overall_mae']:.4f}` (`+36.5%`) vs. `map_structural` = `{la['models']['map_structural']['overall_mae']:.4f}` (`+35.5%`, `-1.5%` vs `shrunken_sum`), `second_order_grad` = `{la['models']['second_order_grad']['overall_mae']:.4f}` (`+38.4%` vs add / `+3.0%` vs shrk; **`93.8%` tail PI coverage**, `72.9%` `P@K`), and `few_prompt_pair_cal` = **`{la['models']['few_prompt_pair_cal']['overall_mae']:.4f}`** (**`+53.2%` vs add / `+26.3%` vs shrk**, `77.1%` `P@K`).
-* **Arm 9 — Contrastive Activation Steering + Random Controls (`{lb['n_nonadditive_gt_tau']}` tail rows across `{lb['n_unique_nonadd_pairs_gt_tau']}` pairs)**:
-  * Vector geometry (`map_structural`: `0.0256`, **`-23.9%` vs additive**) and marginal shrinkage (`shrunken_sum`: `0.0224`, `-8.6%`) both **fail against simple addition (`0.0206`)**, while **`second_order_grad` (`0.0199`, `+11.4%` vs `shrunken_sum`, CI `[+4.5%, +18.0%]`, `91.3%` tail PI coverage, `37.0%` `P@K`)** and **`few_prompt_pair_cal` (`0.0174`, `+15.9%` vs add / `+22.5%` vs shrk)** both win cleanly!
-  * **`arXiv:2609.06951` single-vector check**: Contrastive vectors shifted target tasks by `{steer_chk['contrastive_mean_on_target_abs']:.3f}` logits (`{steer_chk['contrastive_mean_off_target_abs']:.3f}` off-target), while **norm-matched random Gaussian vectors** still induced `{steer_chk['random_norm_matched_mean_off_target_abs']:.3f}` logits of off-target shift (~65% of the contrastive off-target magnitude).
+Both arms test all **`45` held-out pairs** (`540` test rows) drawn from **`14` distinct adapters** (Arm 8: `10` band-separated negative adapters + `4` overlapping/positive adapters) or **`14` distinct vectors** (Arm 9: `10` contrastive behavioral vectors + `4` norm-matched random controls) over strictly disjoint `fit_20` / `cal_4` / `eval_20` splits.
+* **Arm 8 — Rank-4 LoRA `down_proj` Adapters (`{la['n_nonadditive_gt_tau']}` tail rows across `{la['n_unique_nonadd_pairs_gt_tau']}` pairs, `14` adapters)**:
+  * `additive` MAE = `{la['models']['additive']['overall_mae']:.4f}` → `shrunken_sum` = `{la['models']['shrunken_sum']['overall_mae']:.4f}` (`+36.5%`), tying `map_structural` = `{la['models']['map_structural']['overall_mae']:.4f}` (`-1.5%` vs `shrunken_sum`, pair `[-11.2%, +6.5%]`, edit `[-20.1%, +12.5%]`). `second_order_grad` reaches `{la['models']['second_order_grad']['overall_mae']:.4f}` (`+3.0%` vs `shrunken_sum`, pair `[-8.2%, +11.9%]`), and **`few_prompt_pair_cal` wins at `{la['models']['few_prompt_pair_cal']['overall_mae']:.4f}`** (`+53.2%` vs add; **`+26.3%` vs `shrunken_sum`**, pair `[+17.7%, +33.8%]`, edit `[+7.3%, +41.5%]`).
+* **Arm 9 — Contrastive Activation Steering (`{lb['n_nonadditive_gt_tau']}` tail rows across `{lb['n_unique_nonadd_pairs_gt_tau']}` pairs, `14` vectors)**:
+  * `map_structural` (`0.0256`, **`-23.9%` vs. additive**; `-14.1%` vs `shrunken_sum`, pair `[-32.2%, -1.1%]`, edit `[-45.1%, +3.4%]`) and `shrunken_sum` (`0.0224`, **`-8.6%` vs. additive**) both **lose to simple addition (`0.0206`)**.
+  * Against `additive`, `second_order_grad` (`0.0199`) is only **`+3.8%` (pair `[-6.9%, +13.6%]`, null)**—its `+11.4%` (`[+4.5%, +18.0%]`) margin over `shrunken_sum` occurs only because `shrunken_sum` itself degraded below addition. Only **`few_prompt_pair_cal` (`0.0174`) beats simple addition cleanly (`+15.9%`, CI `[+7.3%, +23.0%]`; `+22.5%` vs `shrunken_sum`, pair `[+16.6%, +28.7%]`, edit `[+13.1%, +32.0%]`)**.
+  * **`arXiv:2609.06951` single-vector check**: Contrastive vectors shifted target logits by `{steer_chk['contrastive_mean_on_target_abs']:.3f}` (`{steer_chk['contrastive_mean_off_target_abs']:.3f}` off-target), while **norm-matched random Gaussian vectors** induced `{steer_chk['random_norm_matched_mean_off_target_abs']:.3f}` logits of off-target shift (~65% of contrastive vectors' off-target magnitude).
 
 ---
 
-## 8. Literature Positioning & Holding Larger-Model Scale-Up
+## 8. Literature Positioning (Verified Against Full Abstracts) & Next-Step Stance
 
-* **`arXiv:2610.21261` (*Behavioral Compositionality of Sparse Autoencoder Representations*)**: Documents SAE Additivity Residuals (SAR) when composing features. Across 9 sealed arms, we separate *when* structural weight/subspace overlap drives genuine predictability beyond marginal saturation (ASPD cross-head `o_proj` bleed: `+18.9%` vs `+14.4%` shrunken / `+1.2%` shuffled) from *when* marginal saturation shrinkage (`shrunken_sum`) accounts for nearly all average gain (`+32.1%` vs `+30.7%` on Goodfire neurons; `+36.5%` vs `+35.5%` on rank-4 LoRA).
-* **`arXiv:2606.27510` (*The Curse of Multiple Mediators: Hidden Interaction Effects in Activation Patching*)**: Identifies non-linear cross-mediator interactions. Our Step 9 stratum split proves that $O(N)$ second-order derivatives capture smooth cross-layer cascades (`+9.5%` over `shrunken_sum` on disjoint cross-layer neuron pairs; `+11.4%` over `shrunken_sum` on steering) while failing under hard same-layer step saturation (`-65.8%`).
-* **`arXiv:2609.06951` (*Steering Interference Reflects the Model's Defaults, Not the Behavior Directions*)**: Predicts steering-vector geometry fails to explain off-target interference and random norm-matched directions trigger default shifts. Arm 9 confirms both under cryptographic seals (`map_structural` `-23.9%`; random norm-matched drift `0.0696` vs `0.1065` contrastive), while showing functional Hessian (`second_order_grad`) and 4-prompt pair probes still recover pair interactions.
-* **`arXiv:2407.06483` (*Composable Interventions for Language Models*)**: Evaluates multi-edit intervention composition. Benchmarking against our lightweight `few_prompt_pair_cal` baseline reveals that evaluating a pair on just 4 held-out prompts outperforms all $O(N)$ static map, shrinkage, and gradient rules across every high-interaction regime (`+19.1%` to `+26.3%` over `shrunken_sum`; `100%` `Precision@25` on the Llama tail).
-* **Scale-up policy**: Larger-model (`27B–70B`) experiments remain on hold until these 8B findings are settled; any future scale-up will specifically target a model with an established public feature/community catalog (such as `Gemma-2-27B` Gemma Scope or cataloged `Llama-3.3-70B`) rather than uncataloged weights.
+* **Ma, Mei & Sala (`arXiv:2610.21261v2`, *Behavioral Compositionality of Sparse Autoencoder Representations*)**: Show that learned SAE coordinates exhibit lower first-order SAE Additivity Residuals (SAR) than matched rotations and that pairwise interaction models boost combination ranking (`0.587 → 0.779` on MMLU-Pro)—crucially by fitting pairwise models on **observed subset behavioral responses**, rather than predicting interactions zero-shot from static map geometry alone. Our negative result (`0/3` sealed wins for static map features over `shrunken_sum`) paired with `few_prompt_pair_cal`'s dominance directly matches this distinction.
+* **Vaidyanathan et al. (`arXiv:2606.27510v2`, *The Curse of Multiple Mediators: Hidden Interaction Effects in Activation Patching*)**: Prove that activation-patching indirect effects embed interaction terms (`INT`) that vanish only in locally affine regimes and scale with activation distance, motivating empirical combinatorial search over greedy component sums. Our Step 9 stratum split (smooth cross-layer cascades vs. saturating overlaps) and our 90%-collision pair-triage curve operationalize this trade-off.
+* **Malla, Choi & Choi (`arXiv:2609.06951v4`, *Steering Interference Reflects the Model's Defaults, Not the Behavior Directions*)**: Evaluate open-ended generation with an LLM judge across 24 behaviors in largely instruction-tuned models, showing vector geometry fails to predict interference and norm-matched random steers shift defaults in similar rank order. Our Arm 9 tests base `Llama-3.1-8B` next-token logit margins rather than LLM-judged instruction defaults and observes consistent results under pre-reveal seals (`map_structural` `-23.9%` vs addition; random norm-matched off-target shift `0.0696` vs `0.1065` contrastive).
+* **Kolbeinsson et al. (`arXiv:2407.06483v2`, ICLR 2025, *Composable Interventions for Language Models*)**: Study macro-level sequential pipelines (Knowledge Editing, Model Compression, and Machine Unlearning across `310` compositions), showing interference and order sensitivity limit standard metrics. Our 9-arm sealed study supplies the complementary micro-level baseline (`additive` vs `shrunken_sum` vs 4-prompt empirical screening) for weight patches, steering vectors, and neuron communities.
+* **Scale-up policy**: Larger-model (`27B–70B`) experiments remain on hold; when multi-GPU scale-up is revisited, it should target models with established public feature/community catalogs (e.g., `Gemma-2-27B` Gemma Scope or cataloged `Llama-3.3-70B`) and include `shrunken_sum` and 4-prompt empirical calibration from day one.
 """
     md = f"""# Empirical Results: When Does Internal Structure Predict Interactions Between AI Edits?
 
-*A sealed, mixed-result multi-arm benchmark executed locally on an **NVIDIA GeForce RTX 5090 (32 GB VRAM)** across **Llama-3.1-8B**, **Qwen3-8B**, and **GPT-2 Small**, using ungated public weights and Goodfire's November 12, 2026 Llama-3.1-8B Neuron Communities catalog (`1,941` entries).*
+*A pre-registered, sealed negative result on static structural maps across **9 sealed arms** (**`603` test pairs / `1,212` total pairs, `8,402` test rows**) executed locally on an **NVIDIA GeForce RTX 5090 (32 GB VRAM)** using public weights (`GPT-2 Small`, `Llama-3.1-8B`, `Qwen3-8B`).*
 {master_table_md}
 ---
 
