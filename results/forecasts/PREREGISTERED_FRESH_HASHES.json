@@ -1,0 +1,69 @@
+{
+  "preregistered_at_utc": "2026-12-19T02:18:03.496032+00:00",
+  "code_git_commit": "9543f5ad7e0264047155bc3365ae5f676d32d5bc",
+  "prompt_overlap_check": {
+    "n_old_texts": 299,
+    "n_fresh_texts": 204,
+    "n_overlap": 0
+  },
+  "n_excluded_prior_goodfire_pairs": 890,
+  "stage1_bundle_path": "data/stage1_cache/fresh_arms_10_to_12_stage1_bundle.pt",
+  "stage1_bundle_sha256": "f660e0aa0796729b446fd13ae989b0e97dd9c0004c15df985f255105946a4e6e",
+  "sealed_forecasts": {
+    "llama_fresh_prereg_tail_sealed.json": {
+      "file_sha256": "4d2b060194a40ed5b4e5c77694ff4d1312bfe858025f1f72931b54325f819c55",
+      "payload_sha256": "7cf1510c47b4437c44a9d69ed81cd7805f3248480b775ee980a58edc179b1d24",
+      "sealed_at_utc": "2026-12-19T02:12:02.801148+00:00",
+      "n_test_rows": 5040,
+      "n_test_pairs": 280,
+      "metadata": {
+        "code_git_commit": "9543f5ad7e0264047155bc3365ae5f676d32d5bc",
+        "arm": "arm10_fresh_prereg_tail",
+        "n_communities_pooled": 250,
+        "n_total_pairs": 560,
+        "n_test_pairs": 280,
+        "n_distinct_test_edits": 155,
+        "n_train_rows": 5040,
+        "n_test_rows": 5040,
+        "n_excluded_prior_pairs": 890,
+        "n_prompt_overlap_with_arms_7_9": 0
+      }
+    },
+    "llama_fresh_prereg_lora_sealed.json": {
+      "file_sha256": "916d5e8c1408dbdae8948fe04a9774e5a08140e78e9bc14e0716fc3ff692ea97",
+      "payload_sha256": "4a1021137ba71dd791f1a764d586eb60fd93e1eafa8945e04b8106e3faa0ae09",
+      "sealed_at_utc": "2026-12-19T02:15:30.840372+00:00",
+      "n_test_rows": 720,
+      "n_test_pairs": 60,
+      "metadata": {
+        "code_git_commit": "9543f5ad7e0264047155bc3365ae5f676d32d5bc",
+        "arm": "fresh_lora_r4",
+        "n_units": 16,
+        "n_total_pairs": 120,
+        "n_test_pairs": 60,
+        "n_distinct_test_edits": 16,
+        "n_train_rows": 720,
+        "n_test_rows": 720,
+        "n_prompt_overlap_with_arms_7_9": 0
+      }
+    },
+    "llama_fresh_prereg_steering_sealed.json": {
+      "file_sha256": "6d91db87c8d1469378448c5867d09621caa2a5e4a288519c34f50228b43fabad",
+      "payload_sha256": "4634657c4cabf41800ff0605e3490de6f5adfecc056582bc6738e255b0f054e7",
+      "sealed_at_utc": "2026-12-19T02:18:03.197619+00:00",
+      "n_test_rows": 720,
+      "n_test_pairs": 60,
+      "metadata": {
+        "code_git_commit": "9543f5ad7e0264047155bc3365ae5f676d32d5bc",
+        "arm": "fresh_steer",
+        "n_units": 16,
+        "n_total_pairs": 120,
+        "n_test_pairs": 60,
+        "n_distinct_test_edits": 16,
+        "n_train_rows": 720,
+        "n_test_rows": 720,
+        "n_prompt_overlap_with_arms_7_9": 0
+      }
+    }
+  }
+}
